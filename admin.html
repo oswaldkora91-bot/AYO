@@ -148,6 +148,7 @@ dl.kv dd{margin:0;word-break:break-word}
       <button data-view="companies" aria-current="page">Entreprises</button>
       <button data-view="journal">Journal des actions</button>
       <button data-view="deleted">Comptes supprimés</button>
+      <button data-view="admins">Administrateurs</button>
     </nav>
     <div class="who"><span id="whoEmail"></span><button id="logout">Se déconnecter</button></div>
   </header>
@@ -184,6 +185,34 @@ dl.kv dd{margin:0;word-break:break-word}
       <div class="toolbar"><h2 style="font-size:22px;flex:1">Comptes supprimés</h2></div>
       <p class="count" style="margin:-.4rem 0 1rem">Une copie des données est archivée au moment de la suppression. Vous pouvez la télécharger si l'entreprise la demande.</p>
       <div class="tablewrap"><table><thead><tr><th>Supprimé le</th><th>Entreprise</th><th>E-mail</th><th>Motif</th><th class="hide-sm">Par</th><th></th></tr></thead><tbody id="deletedRows"></tbody></table></div>
+    </section>
+
+    <section id="v-admins" class="hidden">
+      <div class="toolbar"><h2 style="font-size:22px;flex:1">Administrateurs</h2></div>
+      <p class="count" style="margin:-.4rem 0 1rem">Un administrateur voit toutes les entreprises et peut modifier ou supprimer leurs comptes. Ne donnez ce rôle qu'aux personnes de l'équipe AYO.</p>
+      <div class="tablewrap" style="margin-bottom:1.4rem"><table><thead><tr><th>Compte</th><th>Rôle</th><th class="hide-sm">Ajouté le</th><th class="hide-sm">Par</th><th class="hide-sm">Dernière connexion</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
+      <div class="grid2">
+        <form class="sect" id="newAdminForm" autocomplete="off">
+          <h3>Créer un compte administrateur</h3>
+          <p class="count" style="margin:-.4rem 0 .9rem">Pour une personne qui n'a pas encore de compte AYO. Elle se connecte ensuite avec ce mot de passe provisoire.</p>
+          <div style="display:grid;gap:.8rem">
+            <label class="field">E-mail<input name="email" type="email" required maxlength="200" autocomplete="off"></label>
+            <label class="field">Nom (facultatif)<input name="name" maxlength="80" autocomplete="off"></label>
+            <label class="field">Mot de passe provisoire
+              <span style="display:flex;gap:.4rem"><input name="password" type="text" required minlength="10" maxlength="72" autocomplete="new-password" spellcheck="false" style="flex:1;font-family:ui-monospace,monospace"><button type="button" class="btn" id="genPass">Générer</button></span>
+              <small>10 caractères au moins, avec des lettres et des chiffres. Transmettez-le de vive voix, pas par e-mail.</small></label>
+          </div>
+          <div id="newAdminErr" class="err hidden" role="alert" style="margin-top:.9rem"></div>
+          <div style="margin-top:.9rem"><button class="btn primary" type="submit">Créer le compte administrateur</button></div>
+        </form>
+        <form class="sect" id="addAdminForm" autocomplete="off">
+          <h3>Donner le rôle à un compte existant</h3>
+          <p class="count" style="margin:-.4rem 0 .9rem">Pour une personne déjà inscrite sur AYO. Elle garde son mot de passe.</p>
+          <label class="field">E-mail du compte<input name="email" type="email" required maxlength="200" autocomplete="off"></label>
+          <div id="addAdminErr" class="err hidden" role="alert" style="margin-top:.9rem"></div>
+          <div style="margin-top:.9rem"><button class="btn primary" type="submit">Donner le rôle d'administrateur</button></div>
+        </form>
+      </div>
     </section>
   </main>
 </div>
@@ -290,9 +319,10 @@ dl.kv dd{margin:0;word-break:break-word}
   document.querySelectorAll("header.top nav button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("header.top nav button").forEach(x => x.removeAttribute("aria-current"));
     b.setAttribute("aria-current", "page");
-    ["companies", "journal", "deleted"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
+    ["companies", "journal", "deleted", "admins"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
     if (b.dataset.view === "journal") loadJournal();
     if (b.dataset.view === "deleted") loadDeleted();
+    if (b.dataset.view === "admins") loadAdmins();
     if (b.dataset.view === "companies") { loadOverview(); runSearch($("#q").value); }
   }));
 
@@ -433,9 +463,10 @@ dl.kv dd{margin:0;word-break:break-word}
       return `<div class="sect"><ul class="timeline">${a.map(x => `<li><b>${esc(ACTION[x.action] || x.action)}</b> · <small>${fmtD(x.created_at)} par ${esc(x.admin_email || "—")}</small>${x.reason ? `<div>${esc(x.reason)}</div>` : ""}${diffHtml(x)}</li>`).join("")}</ul></div>`;
     }
   };
-  const ACTION = { modification: "Informations modifiées", suppression: "Compte supprimé", suivi: "Suivi mis à jour", export: "Données exportées" };
+  const ACTION = { modification: "Informations modifiées", suppression: "Compte supprimé", suivi: "Suivi mis à jour", export: "Données exportées", administrateur: "Administrateurs" };
   const LABEL = { name: "Nom", city: "Ville", specialty: "Activité", ifu: "IFU", rccm: "RCCM", address: "Adresse", phone: "Téléphone", whatsapp: "WhatsApp", email: "E-mail" };
   function diffHtml(x) {
+    if (x.action === "administrateur" && x.details) return `<div class="diff">${esc({ "création": "Compte créé", ajout: "Rôle donné", retrait: "Rôle retiré" }[x.details.operation] || "")} : ${esc(x.details.email || "")}</div>`;
     if (x.action !== "modification" || !x.details) return x.details && x.details.status ? `<div class="diff">${esc(x.details.status)}</div>` : "";
     return Object.entries(x.details).map(([k, v]) => `<div class="diff">${esc(LABEL[k] || k)} : <s>${esc(v.avant || "vide")}</s> → ${esc(v["après"] || "vide")}</div>`).join("");
   }
@@ -531,6 +562,54 @@ dl.kv dd{margin:0;word-break:break-word}
     const b = e.target.closest("[data-dl]"); if (!b) return; const x = deleted[+b.dataset.dl];
     try { const data = await rpc("admin_deleted_get", { p_id: x.id }); download(`ayo-archive-${slugName(x.company || x.email)}.json`, JSON.stringify(data, null, 2), "application/json"); }
     catch (err) { toast(errText(err), true); }
+  });
+
+  // ---------- Administrateurs ----------
+  let admins = [];
+  async function loadAdmins() {
+    try {
+      admins = await rpc("admin_list_admins") || [];
+      const iAmOwner = admins.some(a => a.is_me && a.is_owner);
+      $("#adminRows").innerHTML = admins.map((a, i) => `<tr><td><b>${esc(a.email)}</b>${a.is_me ? ' <span class="badge">vous</span>' : ""}</td>
+        <td><span class="badge ${a.is_owner ? "b-Actif" : ""}">${a.is_owner ? "Propriétaire" : "Administrateur"}</span></td>
+        <td class="hide-sm">${fmtDay(a.created_at)}</td><td class="hide-sm">${esc(a.added_by_email || "—")}</td><td class="hide-sm">${fmtD(a.last_sign_in)}</td>
+        <td>${iAmOwner && !a.is_me && !a.is_owner ? `<button class="btn ghost-danger" data-rm="${i}">Retirer le rôle</button>` : ""}</td></tr>`).join("");
+    } catch (e) { $("#adminRows").innerHTML = `<tr><td colspan="6" class="empty">${esc(errText(e))}</td></tr>`; }
+  }
+  $("#adminRows").addEventListener("click", async e => {
+    const b = e.target.closest("[data-rm]"); if (!b) return; const a = admins[+b.dataset.rm];
+    if (!confirm(`Retirer le rôle d'administrateur à ${a.email} ? Son compte reste actif, mais il n'aura plus accès à cette page.`)) return;
+    try { await rpc("admin_remove_admin", { p_user: a.user_id }); toast(`${a.email} n'est plus administrateur.`); loadAdmins(); }
+    catch (err) { toast(errText(err), true); }
+  });
+  $("#genPass").addEventListener("click", () => {
+    const abc = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789", r = new Uint32Array(14);
+    crypto.getRandomValues(r);
+    let p = Array.from(r, n => abc[n % abc.length]).join("");
+    if (!/\d/.test(p)) p = p.slice(0, -1) + "7";
+    $("#newAdminForm").elements.password.value = p;
+  });
+  $("#newAdminForm").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target; $("#newAdminErr").classList.add("hidden");
+    const email = f.elements.email.value.trim(), password = f.elements.password.value;
+    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) { showErr("#newAdminErr", "Le mot de passe provisoire doit faire au moins 10 caractères, avec des lettres et des chiffres."); return; }
+    f.classList.add("loading");
+    try {
+      const { data: sess } = await sb.auth.getSession();
+      let r;
+      try { r = await fetch(`${SB_URL}/functions/v1/admin-comptes`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${sess.session.access_token}` }, body: JSON.stringify({ action: "create", email, password, name: f.elements.name.value.trim() }) }); }
+      catch (err) { throw new Error("Connexion impossible. Vérifiez internet puis réessayez."); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Création impossible pour le moment.");
+      f.reset(); toast(`Compte administrateur créé pour ${email}. Transmettez-lui son mot de passe provisoire.`); loadAdmins();
+    } catch (err) { showErr("#newAdminErr", errText(err)); }
+    f.classList.remove("loading");
+  });
+  $("#addAdminForm").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target; $("#addAdminErr").classList.add("hidden"); f.classList.add("loading");
+    try { const r = await rpc("admin_add_admin", { p_email: f.elements.email.value.trim() }); f.reset(); toast(`${r.email} est maintenant administrateur.`); loadAdmins(); }
+    catch (err) { showErr("#addAdminErr", errText(err)); }
+    f.classList.remove("loading");
   });
 })();
 </script>

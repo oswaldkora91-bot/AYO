@@ -267,3 +267,67 @@ revoke all on function public.is_platform_admin(), public.admin_overview(), publ
 grant execute on function public.is_platform_admin(), public.admin_overview(), public.admin_list(text), public.admin_get(uuid), public.admin_update(uuid, jsonb, text),
   public.admin_set_followup(uuid, text, text), public.admin_log_export(uuid, text), public.admin_delete_account(uuid, text, text),
   public.admin_journal(integer), public.admin_deleted_list(), public.admin_deleted_get(uuid) to authenticated;
+
+-- =====================================================================
+-- Gestion des administrateurs depuis la page admin (onglet « Administrateurs »)
+-- Le premier administrateur est le propriétaire : lui seul peut retirer le rôle aux autres.
+-- La création d'un compte neuf passe par la fonction serveur supabase/functions/admin-comptes.
+-- =====================================================================
+alter table public.platform_admins add column if not exists is_owner boolean not null default false;
+alter table public.platform_admins add column if not exists added_by uuid;
+update public.platform_admins set is_owner = true
+ where user_id = (select user_id from public.platform_admins order by created_at limit 1)
+   and not exists (select 1 from public.platform_admins where is_owner);
+alter table public.admin_actions drop constraint if exists admin_actions_action_check;
+alter table public.admin_actions add constraint admin_actions_action_check
+  check (action in ('modification','suppression','suivi','export','administrateur'));
+
+create or replace function public.admin_list_admins()
+returns table(user_id uuid, email text, is_owner boolean, is_me boolean, created_at timestamptz, last_sign_in timestamptz, added_by_email text)
+language plpgsql stable security definer set search_path to '' as $$
+#variable_conflict use_column
+begin
+  perform public._admin_guard();
+  return query
+  select a.user_id, u.email::text, a.is_owner, a.user_id = (select auth.uid()), a.created_at, u.last_sign_in_at,
+         coalesce((select b.email::text from auth.users b where b.id = a.added_by), '')
+  from public.platform_admins a join auth.users u on u.id = a.user_id
+  order by a.is_owner desc, a.created_at;
+end $$;
+
+create or replace function public.admin_add_admin(p_email text)
+returns jsonb language plpgsql security definer set search_path to '' as $$
+declare uid uuid; em text := lower(btrim(coalesce(p_email, '')));
+begin
+  perform public._admin_guard();
+  if em !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' then raise exception 'e-mail invalide'; end if;
+  select id into uid from auth.users where lower(email) = em;
+  if uid is null then raise exception 'aucun compte avec cet e-mail : créez-le avec un mot de passe provisoire'; end if;
+  if exists (select 1 from public.platform_admins where user_id = uid) then raise exception 'ce compte est déjà administrateur'; end if;
+  insert into public.platform_admins (user_id, added_by) values (uid, (select auth.uid()));
+  update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = uid;
+  perform public._admin_log(null, uid, em, 'administrateur', 'rôle administrateur donné', jsonb_build_object('email', em, 'operation', 'ajout'));
+  return jsonb_build_object('ok', true, 'email', em);
+end $$;
+
+create or replace function public.admin_remove_admin(p_user uuid)
+returns jsonb language plpgsql security definer set search_path to '' as $$
+declare me uuid; em text;
+begin
+  me := public._admin_guard();
+  if not exists (select 1 from public.platform_admins where user_id = me and is_owner) then raise exception 'seul le propriétaire de la plateforme peut retirer un administrateur'; end if;
+  if p_user = me then raise exception 'vous ne pouvez pas retirer votre propre rôle'; end if;
+  select u.email into em from auth.users u join public.platform_admins a on a.user_id = u.id where u.id = p_user;
+  if em is null then raise exception 'ce compte n''est pas administrateur'; end if;
+  delete from public.platform_admins where user_id = p_user;
+  perform public._admin_log(null, p_user, em, 'administrateur', 'rôle administrateur retiré', jsonb_build_object('email', em, 'operation', 'retrait'));
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.is_platform_owner()
+returns boolean language sql stable security definer set search_path to '' as $$
+  select exists (select 1 from public.platform_admins where user_id = (select auth.uid()) and is_owner);
+$$;
+
+revoke all on function public.admin_list_admins(), public.admin_add_admin(text), public.admin_remove_admin(uuid), public.is_platform_owner() from public, anon;
+grant execute on function public.admin_list_admins(), public.admin_add_admin(text), public.admin_remove_admin(uuid), public.is_platform_owner() to authenticated;
