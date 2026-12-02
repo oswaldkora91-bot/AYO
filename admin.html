@@ -31,10 +31,18 @@ a{color:var(--car)}
 .field small{font-weight:400;color:var(--mute)}
 /* Connexion */
 #login{min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--ink)}
-#login .card{width:100%;max-width:380px;background:var(--bg);border-radius:14px;padding:2rem}
+#login .card{width:100%;max-width:420px;background:var(--bg);border-radius:14px;padding:2rem}
 #login h1{font-size:28px}
 #login p{color:var(--mute);margin:.4rem 0 1.4rem;font-size:14px}
-#login form{display:grid;gap:.9rem}
+#login .lpanel{display:grid;gap:.9rem}
+#login .ltabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:1.2rem}
+#login .ltabs button{border:0;background:none;padding:.55rem;border-radius:7px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+#login .ltabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(35,23,18,.12)}
+#login .wide{justify-content:center;padding:.7rem;width:100%}
+#login .linkbtn{background:none;border:0;color:var(--car);font-size:13px;font-weight:500;cursor:pointer;justify-self:center;text-decoration:underline;padding:.2rem}
+#login .hint{font-size:12.5px;color:var(--mute);line-height:1.45}
+#login .note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1rem;font-size:14px;line-height:1.5}
+#login .note b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:18px;margin-bottom:.3rem}
 .err{background:var(--redL);color:var(--red);border-radius:8px;padding:.6rem .8rem;font-size:13px}
 /* Coque */
 header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:1.5rem;padding:.8rem 1.5rem}
@@ -126,17 +134,60 @@ dl.kv dd{margin:0;word-break:break-word}
 </head>
 <body>
 
-<!-- Connexion -->
+<!-- Connexion / création de compte -->
 <section id="login">
   <div class="card">
     <h1>Administration AYO</h1>
-    <p>Réservé à l'équipe AYO. Connectez-vous avec votre compte administrateur.</p>
-    <form id="loginForm">
+    <p id="lgLead">Espace réservé à l'équipe AYO.</p>
+    <div class="ltabs" role="tablist" id="lgTabs">
+      <button type="button" role="tab" data-p="pLogin" aria-selected="true">Se connecter</button>
+      <button type="button" role="tab" data-p="pSignup" aria-selected="false">Créer un compte</button>
+    </div>
+
+    <form id="pLogin" class="lpanel">
       <label class="field">E-mail<input type="email" id="lgEmail" autocomplete="username" required></label>
       <label class="field">Mot de passe<input type="password" id="lgPass" autocomplete="current-password" required></label>
       <div id="lgErr" class="err hidden" role="alert"></div>
-      <button class="btn primary" type="submit" id="lgBtn" style="justify-content:center;padding:.7rem">Se connecter</button>
+      <button class="btn primary wide" type="submit" id="lgBtn">Se connecter</button>
+      <button type="button" class="linkbtn" data-go="pForgot">Mot de passe oublié ?</button>
     </form>
+
+    <form id="pSignup" class="lpanel hidden">
+      <label class="field">Nom et prénom<input name="name" maxlength="80" autocomplete="name" required></label>
+      <label class="field">E-mail<input name="email" type="email" maxlength="200" autocomplete="username" required></label>
+      <label class="field">Mot de passe<input name="pass" type="password" minlength="10" maxlength="72" autocomplete="new-password" required><small>10 caractères au moins, avec des lettres et des chiffres.</small></label>
+      <label class="field">Confirmer le mot de passe<input name="pass2" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+      <label class="field">Pourquoi avez-vous besoin de cet accès ?<textarea name="reason" maxlength="500" placeholder="Ex. : je m'occupe du suivi des commerçants à Cotonou." style="min-height:64px"></textarea></label>
+      <div id="suErr" class="err hidden" role="alert"></div>
+      <button class="btn primary wide" type="submit">Créer mon compte et demander l'accès</button>
+      <small class="hint">Votre compte sera actif tout de suite, mais l'accès à l'administration doit être validé par un administrateur AYO.</small>
+    </form>
+
+    <form id="pForgot" class="lpanel hidden">
+      <p class="hint" style="margin:0">Entrez l'e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+      <label class="field">E-mail<input name="email" type="email" autocomplete="username" required></label>
+      <div id="fgErr" class="err hidden" role="alert"></div>
+      <button class="btn primary wide" type="submit">Recevoir le lien</button>
+      <button type="button" class="linkbtn" data-go="pLogin">Retour à la connexion</button>
+    </form>
+
+    <form id="pReset" class="lpanel hidden">
+      <p class="hint" style="margin:0">Choisissez votre nouveau mot de passe.</p>
+      <label class="field">Nouveau mot de passe<input name="pass" type="password" minlength="10" maxlength="72" autocomplete="new-password" required><small>10 caractères au moins, avec des lettres et des chiffres.</small></label>
+      <label class="field">Confirmer<input name="pass2" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+      <div id="rsErr" class="err hidden" role="alert"></div>
+      <button class="btn primary wide" type="submit">Enregistrer le mot de passe</button>
+    </form>
+
+    <div id="pStatus" class="lpanel hidden">
+      <div id="stBox" class="note"></div>
+      <form id="reqForm" class="hidden" style="display:grid;gap:.9rem">
+        <label class="field">Pourquoi avez-vous besoin de cet accès ?<textarea name="reason" maxlength="500" style="min-height:64px"></textarea></label>
+        <button class="btn primary wide" type="submit">Demander l'accès</button>
+      </form>
+      <button type="button" class="btn wide" id="stRefresh">Vérifier à nouveau</button>
+      <button type="button" class="linkbtn" id="stLogout">Se déconnecter</button>
+    </div>
   </div>
 </section>
 
@@ -190,6 +241,10 @@ dl.kv dd{margin:0;word-break:break-word}
     <section id="v-admins" class="hidden">
       <div class="toolbar"><h2 style="font-size:22px;flex:1">Administrateurs</h2></div>
       <p class="count" style="margin:-.4rem 0 1rem">Un administrateur voit toutes les entreprises et peut modifier ou supprimer leurs comptes. Ne donnez ce rôle qu'aux personnes de l'équipe AYO.</p>
+      <h3 style="font-family:Inter;font-size:15px;margin:0 0 .6rem">Demandes d'accès</h3>
+      <div class="tablewrap" style="margin-bottom:.5rem"><table><thead><tr><th>Personne</th><th>Raison</th><th class="hide-sm">Demandé le</th><th></th></tr></thead><tbody id="reqRows"></tbody></table></div>
+      <p class="count" id="reqDone" style="margin:0 0 1.4rem"></p>
+      <h3 style="font-family:Inter;font-size:15px;margin:0 0 .6rem">Administrateurs actuels</h3>
       <div class="tablewrap" style="margin-bottom:1.4rem"><table><thead><tr><th>Compte</th><th>Rôle</th><th class="hide-sm">Ajouté le</th><th class="hide-sm">Par</th><th class="hide-sm">Dernière connexion</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
       <div class="grid2">
         <form class="sect" id="newAdminForm" autocomplete="off">
@@ -291,29 +346,141 @@ dl.kv dd{margin:0;word-break:break-word}
   const S = { list: [], filtered: [], current: null, tab: "identity", searchSeq: 0 };
 
   // ---------- Connexion ----------
+  // ---------- Connexion, création de compte, mot de passe oublié ----------
+  const passOk = p => p.length >= 10 && /[A-Za-z]/.test(p) && /\d/.test(p);
+  const backUrl = () => /^https?:$/.test(location.protocol) ? location.origin + location.pathname : undefined;
+  let recovering = /type=recovery/.test(location.hash);
+  function show(panel) {
+    ["pLogin", "pSignup", "pForgot", "pReset", "pStatus"].forEach(id => $("#" + id).classList.toggle("hidden", id !== panel));
+    const tabs = panel === "pLogin" || panel === "pSignup";
+    $("#lgTabs").classList.toggle("hidden", !tabs);
+    document.querySelectorAll("#lgTabs button").forEach(t => t.setAttribute("aria-selected", t.dataset.p === panel));
+    document.querySelectorAll("#login .err").forEach(e => e.classList.add("hidden"));
+  }
+  document.querySelectorAll("#lgTabs button, #login [data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.p || b.dataset.go)));
+  function showErr2(sel, m) { const el = $(sel); el.textContent = m; el.classList.remove("hidden"); }
+  function showLoginErr(m) { showErr2("#lgErr", m); }
+  const authMsg = e => { const m = (e && e.message) || ""; return /fetch|network/i.test(m) ? "Connexion impossible au serveur. Vérifiez internet puis réessayez."
+    : /invalid login/i.test(m) ? "E-mail ou mot de passe incorrect." : /not confirmed/i.test(m) ? "Confirmez d'abord votre e-mail avec le lien reçu, puis reconnectez-vous."
+    : /already registered|already exists/i.test(m) ? "Un compte existe déjà avec cet e-mail : connectez-vous, ou utilisez « Mot de passe oublié ? »."
+    : /rate|seconds/i.test(m) ? "Trop d'essais : patientez une minute puis réessayez." : errText(e); };
+
   async function enter(user) {
-    let ok = false;
-    try { ok = await rpc("is_platform_admin"); } catch (e) { ok = false; }
-    if (!ok) {
-      await sb.auth.signOut();
-      showLoginErr("Ce compte n'a pas les droits d'administration. Demandez à l'équipe AYO de vous les donner.");
+    let st = { status: "aucune" };
+    try { st = await rpc("my_admin_request") || st; } catch (e) { showLoginErr(errText(e)); return; }
+    if (st.status === "admin") {
+      $("#whoEmail").textContent = user.email;
+      $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+      loadOverview(); runSearch(""); loadRequestsBadge();
       return;
     }
-    $("#whoEmail").textContent = user.email;
-    $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
-    loadOverview(); runSearch("");
+    // compte créé sans session (e-mail à confirmer) : la demande part à la première connexion
+    const meta = user.user_metadata || {};
+    if (st.status === "aucune" && meta.admin_request) {
+      try { st = await rpc("request_admin_access", { p_name: meta.name || "", p_reason: meta.admin_reason || "" }) || st; } catch (e) {}
+    }
+    showStatus(user, st.status);
   }
-  function showLoginErr(m) { const e = $("#lgErr"); e.textContent = m; e.classList.remove("hidden"); }
-  $("#loginForm").addEventListener("submit", async ev => {
+  function showStatus(user, status) {
+    show("pStatus");
+    const box = $("#stBox"), em = esc(user.email);
+    $("#reqForm").classList.toggle("hidden", status !== "aucune");
+    $("#stRefresh").classList.toggle("hidden", status !== "en attente");
+    box.innerHTML = status === "en attente"
+      ? `<b>Demande envoyée</b>Votre compte ${em} est créé. Un administrateur AYO doit maintenant valider votre accès. Revenez sur cette page une fois prévenu, ou cliquez sur « Vérifier à nouveau ».`
+      : status === "refusée"
+      ? `<b>Accès refusé</b>La demande d'accès du compte ${em} a été refusée. Si c'est une erreur, contactez l'équipe AYO.`
+      : `<b>Pas encore d'accès</b>Le compte ${em} n'a pas accès à l'administration. Vous pouvez demander l'accès : un administrateur AYO le validera.`;
+  }
+  $("#stRefresh").addEventListener("click", async () => { const { data } = await sb.auth.getUser(); if (data.user) enter(data.user); });
+  $("#stLogout").addEventListener("click", async () => { await sb.auth.signOut(); show("pLogin"); });
+  $("#reqForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      const { data } = await sb.auth.getUser(); const meta = (data.user && data.user.user_metadata) || {};
+      const r = await rpc("request_admin_access", { p_name: meta.name || "", p_reason: e.target.elements.reason.value.trim() });
+      showStatus(data.user, r.status);
+    } catch (err) { toast(errText(err), true); }
+  });
+
+  $("#pLogin").addEventListener("submit", async ev => {
     ev.preventDefault(); $("#lgErr").classList.add("hidden");
     const b = $("#lgBtn"); b.disabled = true; b.textContent = "Connexion…";
-    const { data, error } = await sb.auth.signInWithPassword({ email: $("#lgEmail").value.trim(), password: $("#lgPass").value });
+    let res; try { res = await sb.auth.signInWithPassword({ email: $("#lgEmail").value.trim(), password: $("#lgPass").value }); } catch (e) { res = { error: e }; }
     b.disabled = false; b.textContent = "Se connecter";
-    if (error) { showLoginErr(/invalid/i.test(error.message) ? "E-mail ou mot de passe incorrect." : error.message); return; }
+    if (res.error) { showLoginErr(authMsg(res.error)); return; }
+    enter(res.data.user);
+  });
+
+  $("#pSignup").addEventListener("submit", async ev => {
+    ev.preventDefault(); const f = ev.target; $("#suErr").classList.add("hidden");
+    const name = f.elements.name.value.trim(), email = f.elements.email.value.trim(), pass = f.elements.pass.value, reason = f.elements.reason.value.trim();
+    if (!passOk(pass)) { showErr2("#suErr", "Le mot de passe doit faire au moins 10 caractères, avec des lettres et des chiffres."); return; }
+    if (pass !== f.elements.pass2.value) { showErr2("#suErr", "Les deux mots de passe ne sont pas identiques."); return; }
+    f.classList.add("loading");
+    let res; try { res = await sb.auth.signUp({ email, password: pass, options: { data: { app: "ayo-admin", name, admin_request: true, admin_reason: reason }, emailRedirectTo: backUrl() } }); } catch (e) { res = { error: e }; }
+    f.classList.remove("loading");
+    if (res.error) { showErr2("#suErr", authMsg(res.error)); return; }
+    const user = res.data && res.data.user;
+    if (user && Array.isArray(user.identities) && user.identities.length === 0) { showErr2("#suErr", "Un compte existe déjà avec cet e-mail : connectez-vous, ou utilisez « Mot de passe oublié ? »."); return; }
+    f.reset();
+    if (res.data.session) { enter(user); return; }
+    show("pLogin");
+    showLoginErr("Compte créé. Ouvrez l'e-mail de confirmation reçu, puis connectez-vous ici : votre demande d'accès partira à ce moment-là.");
+    $("#lgErr").style.background = "var(--sageL)"; $("#lgErr").style.color = "var(--sage)";
+  });
+
+  $("#pForgot").addEventListener("submit", async ev => {
+    ev.preventDefault(); const f = ev.target; $("#fgErr").classList.add("hidden");
+    let res; try { res = await sb.auth.resetPasswordForEmail(f.elements.email.value.trim(), { redirectTo: backUrl() }); } catch (e) { res = { error: e }; }
+    if (res.error) { showErr2("#fgErr", authMsg(res.error)); return; }
+    f.reset(); show("pLogin");
+    showLoginErr("Si un compte existe avec cet e-mail, un lien vient d'être envoyé. Ouvrez-le sur cet appareil pour choisir un nouveau mot de passe.");
+    $("#lgErr").style.background = "var(--sageL)"; $("#lgErr").style.color = "var(--sage)";
+  });
+
+  $("#pReset").addEventListener("submit", async ev => {
+    ev.preventDefault(); const f = ev.target; $("#rsErr").classList.add("hidden");
+    const pass = f.elements.pass.value;
+    if (!passOk(pass)) { showErr2("#rsErr", "Le mot de passe doit faire au moins 10 caractères, avec des lettres et des chiffres."); return; }
+    if (pass !== f.elements.pass2.value) { showErr2("#rsErr", "Les deux mots de passe ne sont pas identiques."); return; }
+    const { data, error } = await sb.auth.updateUser({ password: pass });
+    if (error) { showErr2("#rsErr", authMsg(error)); return; }
+    recovering = false; f.reset();
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    toast("Mot de passe enregistré.");
     enter(data.user);
   });
+
+  // Les styles « succès » ne restent pas sur les vraies erreurs
+  $("#pLogin").addEventListener("input", () => { $("#lgErr").style.background = ""; $("#lgErr").style.color = ""; });
+
   $("#logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
-  sb.auth.getSession().then(({ data }) => { if (data.session) enter(data.session.user); });
+  sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; show("pReset"); } });
+  sb.auth.getSession().then(({ data }) => {
+    if (recovering) { show("pReset"); return; }
+    if (data.session) enter(data.session.user);
+  });
+
+  // ---------- Demandes d'accès (onglet Administrateurs) ----------
+  let requests = [];
+  async function loadRequestsBadge() {
+    try {
+      requests = await rpc("admin_list_requests") || [];
+      const n = requests.filter(r => r.status === "en attente").length;
+      const nav = document.querySelector('header.top nav button[data-view="admins"]');
+      nav.innerHTML = "Administrateurs" + (n ? ` <span class="badge b-relancer" style="margin-left:.3rem">${n}</span>` : "");
+      renderRequests();
+    } catch (e) {}
+  }
+  function renderRequests() {
+    const box = $("#reqRows"); if (!box) return;
+    const pending = requests.filter(r => r.status === "en attente"), done = requests.filter(r => r.status !== "en attente").slice(0, 10);
+    box.innerHTML = pending.length ? pending.map(r => `<tr><td><b>${esc(r.name || "—")}</b><br><small style="color:var(--mute)">${esc(r.email)}</small></td><td>${esc(r.reason || "—")}</td><td class="hide-sm">${fmtD(r.created_at)}</td>
+        <td style="white-space:nowrap"><button class="btn primary" data-acc="${esc(r.user_id)}">Accepter</button> <button class="btn ghost-danger" data-ref="${esc(r.user_id)}">Refuser</button></td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty"><b>Aucune demande en attente</b>Les personnes qui créent un compte sur la page de connexion apparaissent ici.</td></tr>`;
+    $("#reqDone").innerHTML = done.length ? "Dernières décisions : " + done.map(r => `${esc(r.email)} (${esc(r.status)})`).join(", ") : "";
+  }
 
   // ---------- Navigation ----------
   document.querySelectorAll("header.top nav button").forEach(b => b.addEventListener("click", () => {
@@ -322,7 +489,7 @@ dl.kv dd{margin:0;word-break:break-word}
     ["companies", "journal", "deleted", "admins"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
     if (b.dataset.view === "journal") loadJournal();
     if (b.dataset.view === "deleted") loadDeleted();
-    if (b.dataset.view === "admins") loadAdmins();
+    if (b.dataset.view === "admins") { loadAdmins(); loadRequestsBadge(); }
     if (b.dataset.view === "companies") { loadOverview(); runSearch($("#q").value); }
   }));
 
@@ -580,6 +747,14 @@ dl.kv dd{margin:0;word-break:break-word}
     const b = e.target.closest("[data-rm]"); if (!b) return; const a = admins[+b.dataset.rm];
     if (!confirm(`Retirer le rôle d'administrateur à ${a.email} ? Son compte reste actif, mais il n'aura plus accès à cette page.`)) return;
     try { await rpc("admin_remove_admin", { p_user: a.user_id }); toast(`${a.email} n'est plus administrateur.`); loadAdmins(); }
+    catch (err) { toast(errText(err), true); }
+  });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-acc],[data-ref]"); if (!b) return;
+    const accept = !!b.dataset.acc, uid = b.dataset.acc || b.dataset.ref, r = requests.find(x => x.user_id === uid);
+    if (!r) return;
+    if (!confirm(accept ? `Donner l'accès à l'administration à ${r.email} ? Cette personne verra toutes les entreprises et pourra modifier ou supprimer leurs comptes.` : `Refuser l'accès à ${r.email} ?`)) return;
+    try { await rpc("admin_decide_request", { p_user: uid, p_accept: accept }); toast(accept ? `${r.email} est maintenant administrateur.` : `Demande de ${r.email} refusée.`); loadRequestsBadge(); loadAdmins(); }
     catch (err) { toast(errText(err), true); }
   });
   $("#genPass").addEventListener("click", () => {

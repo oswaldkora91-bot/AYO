@@ -331,3 +331,78 @@ $$;
 
 revoke all on function public.admin_list_admins(), public.admin_add_admin(text), public.admin_remove_admin(uuid), public.is_platform_owner() from public, anon;
 grant execute on function public.admin_list_admins(), public.admin_add_admin(text), public.admin_remove_admin(uuid), public.is_platform_owner() to authenticated;
+
+-- =====================================================================
+-- Page de connexion admin : « Créer un compte » envoie une demande d'accès.
+-- Le compte est créé tout de suite, mais l'accès n'est donné qu'après validation par un administrateur.
+-- =====================================================================
+create table if not exists public.admin_requests (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null default '',
+  name text not null default '' check (char_length(name) <= 80),
+  reason text not null default '' check (char_length(reason) <= 500),
+  status text not null default 'en attente' check (status in ('en attente','acceptée','refusée')),
+  created_at timestamptz not null default now(),
+  decided_by uuid,
+  decided_at timestamptz
+);
+alter table public.admin_requests enable row level security;
+revoke all on public.admin_requests from anon, authenticated;
+
+create or replace function public.request_admin_access(p_name text, p_reason text)
+returns jsonb language plpgsql security definer set search_path to '' as $$
+declare uid uuid := (select auth.uid()); em text; st text;
+begin
+  if uid is null then raise exception 'connectez-vous d''abord'; end if;
+  if exists (select 1 from public.platform_admins where user_id = uid) then return jsonb_build_object('status', 'admin'); end if;
+  select email into em from auth.users where id = uid;
+  select status into st from public.admin_requests where user_id = uid;
+  if st = 'refusée' then return jsonb_build_object('status', 'refusée'); end if;
+  insert into public.admin_requests (user_id, email, name, reason)
+  values (uid, coalesce(em, ''), left(btrim(coalesce(p_name, '')), 80), left(btrim(coalesce(p_reason, '')), 500))
+  on conflict (user_id) do update set name = excluded.name, reason = excluded.reason
+    where public.admin_requests.status = 'en attente';
+  return jsonb_build_object('status', 'en attente');
+end $$;
+
+create or replace function public.my_admin_request()
+returns jsonb language sql stable security definer set search_path to '' as $$
+  select case
+    when exists (select 1 from public.platform_admins where user_id = (select auth.uid())) then jsonb_build_object('status', 'admin')
+    else coalesce((select jsonb_build_object('status', r.status, 'created_at', r.created_at) from public.admin_requests r where r.user_id = (select auth.uid())), jsonb_build_object('status', 'aucune'))
+  end;
+$$;
+
+create or replace function public.admin_list_requests()
+returns table(user_id uuid, email text, name text, reason text, status text, created_at timestamptz, decided_at timestamptz, decided_by_email text)
+language plpgsql stable security definer set search_path to '' as $$
+#variable_conflict use_column
+begin
+  perform public._admin_guard();
+  return query select r.user_id, r.email, r.name, r.reason, r.status, r.created_at, r.decided_at,
+    coalesce((select u.email::text from auth.users u where u.id = r.decided_by), '')
+  from public.admin_requests r
+  order by (r.status = 'en attente') desc, r.created_at desc limit 200;
+end $$;
+
+create or replace function public.admin_decide_request(p_user uuid, p_accept boolean)
+returns jsonb language plpgsql security definer set search_path to '' as $$
+declare me uuid; em text;
+begin
+  me := public._admin_guard();
+  select email into em from public.admin_requests where user_id = p_user and status = 'en attente';
+  if em is null then raise exception 'cette demande n''existe plus ou a déjà été traitée'; end if;
+  update public.admin_requests set status = case when p_accept then 'acceptée' else 'refusée' end, decided_by = me, decided_at = now() where user_id = p_user;
+  if p_accept then
+    insert into public.platform_admins (user_id, added_by) values (p_user, me) on conflict do nothing;
+    update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = p_user;
+  end if;
+  perform public._admin_log(null, p_user, em, 'administrateur', case when p_accept then 'demande d''accès acceptée' else 'demande d''accès refusée' end,
+    jsonb_build_object('email', em, 'operation', case when p_accept then 'ajout' else 'refus' end));
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke all on function public.request_admin_access(text, text), public.my_admin_request(), public.admin_list_requests(), public.admin_decide_request(uuid, boolean) from public, anon;
+grant execute on function public.request_admin_access(text, text), public.my_admin_request(), public.admin_list_requests(), public.admin_decide_request(uuid, boolean) to authenticated;
+-- Note : admin_list (plus haut) exclut aussi les comptes sans espace entreprise qui ont fait une demande d'accès
+-- (condition « not (w.id is null and exists (select 1 from public.admin_requests ar where ar.user_id = u.id)) »).

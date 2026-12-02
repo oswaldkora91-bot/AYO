@@ -54,6 +54,7 @@ Ce que l'on y fait :
 - **Modifier** nom, ville, activité, adresse, IFU, RCCM, téléphone, WhatsApp, e-mail à la demande de l'entreprise. La demande est obligatoire ; l'espace de l'entreprise reçoit la modification automatiquement.
 - **Supprimer** un compte à la demande : il faut recopier le nom de l'entreprise. Une copie des données est archivée dans « Comptes supprimés ».
 
+- **Créer un compte depuis la page de connexion** : n'importe qui peut créer un compte et demander l'accès ; un administrateur accepte ou refuse la demande dans l'onglet « Administrateurs ». La page propose aussi « Mot de passe oublié ? ».
 - **Gérer les administrateurs** (onglet « Administrateurs ») : créer un compte administrateur avec un mot de passe provisoire, ou donner le rôle à un compte déjà inscrit. Le premier administrateur est le **propriétaire** : lui seul peut retirer le rôle aux autres.
 
 Chaque action est écrite dans le **journal des actions** (date, administrateur, demande, valeurs avant/après).
