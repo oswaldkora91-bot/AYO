@@ -381,7 +381,15 @@ dl.kv dd{margin:0;word-break:break-word}
     }
     showStatus(user, st.status);
   }
+  // Prévient le propriétaire par e-mail (la fonction serveur n'envoie qu'un e-mail par demande)
+  async function notifyRequest() {
+    try {
+      const { data } = await sb.auth.getSession(); if (!data.session) return;
+      await fetch(`${SB_URL}/functions/v1/notif-admin`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${data.session.access_token}` }, body: "{}" });
+    } catch (e) {}
+  }
   function showStatus(user, status) {
+    if (status === "en attente") notifyRequest();
     show("pStatus");
     const box = $("#stBox"), em = esc(user.email);
     $("#reqForm").classList.toggle("hidden", status !== "aucune");

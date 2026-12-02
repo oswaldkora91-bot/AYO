@@ -406,3 +406,6 @@ revoke all on function public.request_admin_access(text, text), public.my_admin_
 grant execute on function public.request_admin_access(text, text), public.my_admin_request(), public.admin_list_requests(), public.admin_decide_request(uuid, boolean) to authenticated;
 -- Note : admin_list (plus haut) exclut aussi les comptes sans espace entreprise qui ont fait une demande d'accès
 -- (condition « not (w.id is null and exists (select 1 from public.admin_requests ar where ar.user_id = u.id)) »).
+
+-- E-mail au propriétaire à chaque nouvelle demande d'accès (fonction supabase/functions/notif-admin, via Resend)
+alter table public.admin_requests add column if not exists notified_at timestamptz;
