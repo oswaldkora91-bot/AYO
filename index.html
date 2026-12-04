@@ -1294,45 +1294,49 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
 })();
 </script>
 <style id="ayo-v2-bo">
-#bo-panel-home .v2bo { max-width: 60rem; font-family: "Figtree", system-ui, sans-serif; color: #1E2230; padding-bottom: 3rem; }
-.v2bo-hi { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; margin: 0 0 .3rem; }
-.v2bo-sum { color: #4A5060; font-size: 16px; margin: 0 0 1.8rem; }
-.v2bo h3 { font-size: 15px; font-weight: 700; margin: 0 0 .7rem; color: #1E2230; }
-.v2bo-todo { display: grid; gap: .5rem; margin-bottom: 2rem; }
-.v2bo-row { display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; background: #fff; border: 1px solid #E3E4DE; border-radius: 10px; padding: .9rem 1.1rem; font-size: 15px; transition: border-color .15s, transform .15s; }
-.v2bo-row:hover { border-color: #1E2230; }
-.v2bo-row b { min-width: 2.2rem; height: 2.2rem; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; background: #F7E1DC; color: #B23A26; }
-.v2bo-row.-ok b { background: #E2EEE5; color: #1F6B3A; }
-.v2bo-row span { flex: 1; }
-.v2bo-row em { font-style: normal; font-weight: 700; font-size: 14px; color: #B23A26; white-space: nowrap; }
-.v2bo-nums { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #E3E4DE; border-radius: 10px; background: #fff; margin-bottom: 2rem; overflow: hidden; }
-.v2bo-nums button { text-align: left; padding: 1rem 1.1rem; border-left: 1px solid #E3E4DE; }
-.v2bo-nums button:first-child { border-left: 0; }
-.v2bo-nums button:hover { background: #FAFAF7; }
-.v2bo-nums strong { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-.v2bo-nums small { font-size: 13px; color: #6B6F7B; }
-.v2bo-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-.v2bo-links button { display: flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid #E3E4DE; border-radius: 10px; padding: .8rem 1rem; font-size: 15px; font-weight: 600; text-align: left; }
-.v2bo-links button:hover { border-color: #1E2230; }
-.v2bo-links svg { width: 18px; height: 18px; color: #B23A26; flex-shrink: 0; }
-.v2bo-note { font-size: 13px; color: #6B6F7B; margin-top: .8rem; }
+#bo-panel-home .v2bo { max-width: 52rem; font-family: "Figtree", system-ui, sans-serif; color: #1E2230; padding-bottom: 3rem; }
+.v2bo-hi { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(28px, 3.2vw, 38px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 .4rem; }
+.v2bo-sum { color: #4A5060; font-size: 17px; margin: 0 0 2.2rem; }
+.v2bo-group { margin-bottom: 2rem; }
+.v2bo-group h3 { font-size: 13px; font-weight: 700; color: #6B6F7B; margin: 0 0 .4rem; }
+.v2bo-list { border-top: 1px solid #DCDDD6; }
+.v2bo-item { display: flex; align-items: baseline; gap: 1rem; width: 100%; text-align: left; padding: .95rem .2rem; border-bottom: 1px solid #DCDDD6; }
+.v2bo-item strong { font-size: 17px; font-weight: 700; min-width: 13rem; }
+.v2bo-item span { flex: 1; font-size: 15px; color: #4A5060; }
+.v2bo-item em { font-style: normal; font-size: 14px; font-weight: 700; color: #B23A26; white-space: nowrap; }
+.v2bo-item:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.v2bo-item:focus-visible { outline: 2px solid #1E2230; outline-offset: 2px; }
 @media (max-width: 767px) {
-  .v2bo-nums { grid-template-columns: 1fr 1fr; }
-  .v2bo-nums button:nth-child(3) { border-left: 0; }
-  .v2bo-nums button:nth-child(n+3) { border-top: 1px solid #E3E4DE; }
-  .v2bo-links { grid-template-columns: 1fr 1fr; }
-  .v2bo-row { flex-wrap: wrap; gap: .4rem 1rem; }
-  .v2bo-row span { flex: 1 1 calc(100% - 3.5rem); }
-  .v2bo-row em { flex-basis: 100%; padding-left: 3.2rem; }
-  .v2bo-nums strong { font-size: 20px; }
+  .v2bo-item { flex-wrap: wrap; gap: .2rem .8rem; }
+  .v2bo-item strong { min-width: 0; }
+  .v2bo-item span { flex-basis: 100%; order: 3; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .v2bo > * { animation: v2Up .45s cubic-bezier(.2,.7,.2,1) both; }
-  .v2bo > *:nth-child(2) { animation-delay: .05s; } .v2bo > *:nth-child(3) { animation-delay: .1s; } .v2bo > *:nth-child(4) { animation-delay: .15s; } .v2bo > *:nth-child(5) { animation-delay: .2s; } .v2bo > *:nth-child(6) { animation-delay: .25s; }
+  .v2bo > *:nth-child(2) { animation-delay: .05s; } .v2bo > *:nth-child(3) { animation-delay: .1s; } .v2bo > *:nth-child(4) { animation-delay: .15s; } .v2bo > *:nth-child(5) { animation-delay: .2s; }
 }
 </style>
 <script id="ayo-v2-bo-js">
-/* v2 : accueil du Back-Office simplifié (à faire, 4 chiffres, raccourcis) */
+/* v2 : accueil du Back-Office = bienvenue + la liste de vos services, sans icônes */
+const V2BO_GROUPS = [
+    ["Votre site", [
+        ["catalog", "Vos produits", "Ajoutez vos plats et produits, avec leurs prix."],
+        ["gallery", "Votre boutique", "Choisissez son apparence et partagez son lien."]]],
+    ["Vos ventes", [
+        ["orders", "Commandes", "Les commandes de vos clients et leur suivi."],
+        ["payments", "Paiements", "Mobile Money, carte ou paiement à la livraison."],
+        ["notifs", "Messages aux clients", "Le client est prévenu quand sa commande avance."],
+        ["tickets", "Réservations et devis", "Anniversaires, mariages, repas de groupe."]]],
+    ["Vos clients", [
+        ["campaigns", "Publications", "Une image et un texte prêts pour les réseaux."],
+        ["feedback", "Avis clients", "Ce que vos clients disent de vous."]]],
+    ["Votre gestion", [
+        ["stocks", "Stock", "Ce qui reste et ce qu'il faut racheter."],
+        ["account", "Achats", "Vos achats, qui mettent le stock à jour."],
+        ["costs", "Coûts et marges", "Ce que coûte un produit, ce qu'il vous rapporte."],
+        ["invoices", "Factures", "Vos factures normalisées."],
+        ["company", "Votre entreprise", "Vos coordonnées, IFU, RCCM et réseaux."]]]
+];
 renderBoHome = function () {
     const panel = document.getElementById("bo-panel-home");
     if (!panel) return;
@@ -1340,35 +1344,14 @@ renderBoHome = function () {
     const name = (document.getElementById("bo-header-title")?.textContent || "").trim() || (acc?.name || "").split(" ")[0] || "";
     const todo = appState.orders.filter(o => o.status !== "Livrée").length;
     const low = appState.stocks.filter(s => s.qty <= s.minAlert).length;
-    const nProd = (typeof PASTRIES !== "undefined" ? PASTRIES.length : 0);
-    const revenue = appState.orders.reduce((s, o) => s + (o.amountFcfa || 0), 0);
-    const reviews = (appState.reviews || []).length;
-    const tasks = [];
-    if (!nProd) tasks.push({ n: "+", t: "Ajoutez vos premiers produits pour ouvrir votre boutique.", a: "Ajouter", go: "catalog" });
-    if (todo) tasks.push({ n: todo, t: todo > 1 ? `${todo} commandes attendent votre réponse.` : "1 commande attend votre réponse.", a: "Voir les commandes", go: "orders" });
-    if (low) tasks.push({ n: low, t: low > 1 ? `${low} produits sont presque épuisés.` : "1 produit est presque épuisé.", a: "Voir le stock", go: "stocks" });
-    const sum = tasks.length ? "Voici ce qui demande votre attention aujourd'hui." : "Tout est à jour. Rien ne vous attend pour l'instant.";
-    const links = [
-        ["orders", "clipboard-list", "Commandes"], ["catalog", "book-open", "Mes produits"], ["gallery", "store", "Ma boutique"],
-        ["payments", "credit-card", "Paiements"], ["stocks", "package", "Stock"], ["campaigns", "megaphone", "Publier sur les réseaux"]
-    ];
+    const flag = { orders: todo ? `${todo} à traiter` : "", stocks: low ? `${low} à racheter` : "" };
     panel.innerHTML = `<div class="v2bo">
-        <h2 class="v2bo-hi">Bonjour${name ? `, ${escapeHTML(name)}` : ""}</h2>
-        <p class="v2bo-sum">${sum}</p>
-        ${tasks.length ? `<h3>À faire</h3><div class="v2bo-todo">${tasks.map(t => `<button type="button" class="v2bo-row" onclick="switchBoTab('${t.go}')"><b>${t.n}</b><span>${escapeHTML(t.t)}</span><em>${escapeHTML(t.a)}</em></button>`).join("")}</div>`
-                      : `<div class="v2bo-todo"><button type="button" class="v2bo-row -ok" onclick="openShop()"><b>✓</b><span>Votre boutique est en ligne.</span><em>La voir</em></button></div>`}
-        <h3>En chiffres</h3>
-        <div class="v2bo-nums">
-            <button type="button" onclick="switchBoTab('orders')"><strong>${convertFromFcfa(revenue)}</strong><small>de ventes</small></button>
-            <button type="button" onclick="switchBoTab('orders')"><strong>${appState.orders.length}</strong><small>commandes en tout</small></button>
-            <button type="button" onclick="switchBoTab('catalog')"><strong>${nProd}</strong><small>${nProd > 1 ? "produits en ligne" : "produit en ligne"}</small></button>
-            <button type="button" onclick="switchBoTab('feedback')"><strong>${reviews}</strong><small>avis clients</small></button>
-        </div>
-        <h3>Accès rapide</h3>
-        <div class="v2bo-links">${links.map(([k, ic, t]) => `<button type="button" onclick="switchBoTab('${k}')"><i data-lucide="${ic}"></i>${t}</button>`).join("")}</div>
-        <p class="v2bo-note">Tous les autres services (factures, coûts, avis, agenda…) sont dans le menu.</p>
+        <h2 class="v2bo-hi">Bienvenue chez vous${name ? `, ${escapeHTML(name)}` : ""}</h2>
+        <p class="v2bo-sum">Voici vos services. Choisissez celui dont vous avez besoin.</p>
+        ${V2BO_GROUPS.map(([g, items]) => `<section class="v2bo-group"><h3>${g}</h3><div class="v2bo-list">${
+            items.map(([k, t, d]) => `<button type="button" class="v2bo-item" onclick="switchBoTab('${k}')"><strong>${t}</strong><span>${d}</span>${flag[k] ? `<em>${flag[k]}</em>` : ""}</button>`).join("")
+        }</div></section>`).join("")}
     </div>`;
-    if (typeof refreshIcons === "function") refreshIcons();
 };
 if (document.getElementById("bo-panel-home") && !document.getElementById("bo-panel-home").classList.contains("hidden") && typeof appState !== "undefined" && appState.isAdminAuthenticated) renderBoHome();
 </script>
