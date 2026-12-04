@@ -1294,43 +1294,63 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
 })();
 </script>
 <style id="ayo-v2-bo">
-#bo-panel-home .v2bo { max-width: 52rem; font-family: "Figtree", system-ui, sans-serif; color: #1E2230; padding-bottom: 3rem; }
-.v2bo-hi { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(28px, 3.2vw, 38px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 .4rem; }
-.v2bo-sum { color: #4A5060; font-size: 17px; margin: 0 0 2.2rem; }
-.v2bo-group { margin-bottom: 2rem; }
-.v2bo-group h3 { font-size: 13px; font-weight: 700; color: #6B6F7B; margin: 0 0 .4rem; }
-.v2bo-list { border-top: 1px solid #DCDDD6; }
-.v2bo-item { display: flex; align-items: baseline; gap: 1rem; width: 100%; text-align: left; padding: .95rem .2rem; border-bottom: 1px solid #DCDDD6; }
-.v2bo-item strong { font-size: 17px; font-weight: 700; min-width: 13rem; }
-.v2bo-item span { flex: 1; font-size: 15px; color: #4A5060; }
-.v2bo-item em { font-style: normal; font-size: 14px; font-weight: 700; color: #B23A26; white-space: nowrap; }
-.v2bo-item:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.v2bo-item:focus-visible { outline: 2px solid #1E2230; outline-offset: 2px; }
-@media (max-width: 767px) {
-  .v2bo-item { flex-wrap: wrap; gap: .2rem .8rem; }
-  .v2bo-item strong { min-width: 0; }
-  .v2bo-item span { flex-basis: 100%; order: 3; }
+#bo-panel-home .v2bo { max-width: 64rem; font-family: "Figtree", system-ui, sans-serif; color: #1E2230; padding-bottom: 3rem; }
+.v2bo-hero { position: relative; overflow: hidden; background: #1E2230; color: #fff; border-radius: 14px; padding: clamp(1.5rem, 3vw, 2.4rem); margin-bottom: 2.4rem; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.2rem 2rem; }
+.v2bo-hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: #E8B124; opacity: .9; }
+.v2bo-hero::before { content: ""; position: absolute; right: 90px; top: 60px; width: 90px; height: 90px; border-radius: 50%; background: #B23A26; z-index: 1; }
+.v2bo-hero > * { position: relative; z-index: 2; }
+.v2bo-date { font-size: 14px; color: rgba(255,255,255,.65); margin: 0 0 .5rem; }
+.v2bo-hi { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(28px, 3.4vw, 42px); font-weight: 700; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 .5rem; max-width: 22ch; }
+.v2bo-sum { color: rgba(255,255,255,.78); font-size: 17px; margin: 0; }
+.v2bo-today { display: flex; flex-wrap: wrap; gap: .5rem; }
+.v2bo-today button { background: #fff; color: #1E2230; border-radius: 8px; padding: .6rem .9rem; font-size: 14px; font-weight: 700; }
+.v2bo-today button b { color: #B23A26; margin-right: .25rem; }
+.v2bo-today button.-shop { background: #E8B124; }
+.v2bo-today button:hover { transform: translateY(-1px); }
+.v2bo-group { margin-bottom: 2.2rem; }
+.v2bo-group h3 { display: flex; align-items: center; gap: .6rem; font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 .9rem; }
+.v2bo-group h3::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--gc); }
+.v2bo-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.v2bo-card { position: relative; display: flex; flex-direction: column; gap: .35rem; text-align: left; background: #fff; border: 1px solid #E3E4DE; border-radius: 12px; padding: 1.1rem 1.2rem 1.2rem; min-height: 8.5rem; transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s; }
+.v2bo-card::before { content: ""; position: absolute; left: 1.2rem; top: 0; width: 2.2rem; height: 4px; border-radius: 0 0 3px 3px; background: var(--gc); transition: width .3s cubic-bezier(.2,.7,.2,1); }
+.v2bo-card:hover { transform: translateY(-3px); border-color: #CFD0C8; box-shadow: 0 14px 28px -18px rgba(30,34,48,.45); }
+.v2bo-card:hover::before { width: calc(100% - 2.4rem); }
+.v2bo-card strong { font-size: 18px; font-weight: 700; margin-top: .4rem; }
+.v2bo-card span { font-size: 15px; color: #5A5F6C; line-height: 1.45; }
+.v2bo-card u { margin-top: auto; padding-top: .6rem; text-decoration: none; font-size: 14px; font-weight: 700; color: #1E2230; }
+.v2bo-card em { position: absolute; right: 1rem; top: 1rem; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: #B23A26; border-radius: 6px; padding: .2rem .5rem; }
+.v2bo-card:focus-visible { outline: 2px solid #1E2230; outline-offset: 2px; }
+@media (max-width: 1100px) { .v2bo-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) {
+  .v2bo-cards { grid-template-columns: 1fr; }
+  .v2bo-card { min-height: 0; }
+  .v2bo-hero::after { width: 140px; height: 140px; right: -50px; top: -50px; }
+  .v2bo-hero::before { width: 54px; height: 54px; right: 50px; top: 52px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .v2bo > * { animation: v2Up .45s cubic-bezier(.2,.7,.2,1) both; }
-  .v2bo > *:nth-child(2) { animation-delay: .05s; } .v2bo > *:nth-child(3) { animation-delay: .1s; } .v2bo > *:nth-child(4) { animation-delay: .15s; } .v2bo > *:nth-child(5) { animation-delay: .2s; }
+  .v2bo-hero { animation: v2Up .5s cubic-bezier(.2,.7,.2,1) both; }
+  .v2bo-hero::after { animation: v2boSun .9s .1s cubic-bezier(.2,.8,.2,1) both; }
+  .v2bo-hero::before { animation: v2boSun .9s .25s cubic-bezier(.2,.8,.2,1) both; }
+  .v2bo-card { animation: v2Up .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.12s + var(--i) * .04s); }
 }
+@media (prefers-reduced-motion: reduce) { .v2bo-card, .v2bo-card::before { transition: none; } .v2bo-card:hover { transform: none; } }
+@keyframes v2boSun { from { transform: scale(.3); opacity: 0; } }
 </style>
 <script id="ayo-v2-bo-js">
-/* v2 : accueil du Back-Office = bienvenue + la liste de vos services, sans icônes */
+/* v2 : accueil du Back-Office = bienvenue + vos services en cartes, sans icônes */
 const V2BO_GROUPS = [
-    ["Votre site", [
+    ["Votre site", "#E8B124", [
         ["catalog", "Vos produits", "Ajoutez vos plats et produits, avec leurs prix."],
         ["gallery", "Votre boutique", "Choisissez son apparence et partagez son lien."]]],
-    ["Vos ventes", [
+    ["Vos ventes", "#B23A26", [
         ["orders", "Commandes", "Les commandes de vos clients et leur suivi."],
         ["payments", "Paiements", "Mobile Money, carte ou paiement à la livraison."],
         ["notifs", "Messages aux clients", "Le client est prévenu quand sa commande avance."],
         ["tickets", "Réservations et devis", "Anniversaires, mariages, repas de groupe."]]],
-    ["Vos clients", [
+    ["Vos clients", "#1F6B3A", [
         ["campaigns", "Publications", "Une image et un texte prêts pour les réseaux."],
         ["feedback", "Avis clients", "Ce que vos clients disent de vous."]]],
-    ["Votre gestion", [
+    ["Votre gestion", "#1E2230", [
         ["stocks", "Stock", "Ce qui reste et ce qu'il faut racheter."],
         ["account", "Achats", "Vos achats, qui mettent le stock à jour."],
         ["costs", "Coûts et marges", "Ce que coûte un produit, ce qu'il vous rapporte."],
@@ -1345,11 +1365,22 @@ renderBoHome = function () {
     const todo = appState.orders.filter(o => o.status !== "Livrée").length;
     const low = appState.stocks.filter(s => s.qty <= s.minAlert).length;
     const flag = { orders: todo ? `${todo} à traiter` : "", stocks: low ? `${low} à racheter` : "" };
+    let date = ""; try { date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); date = date.charAt(0).toUpperCase() + date.slice(1); } catch (e) {}
+    let i = 0;
     panel.innerHTML = `<div class="v2bo">
-        <h2 class="v2bo-hi">Bienvenue chez vous${name ? `, ${escapeHTML(name)}` : ""}</h2>
-        <p class="v2bo-sum">Voici vos services. Choisissez celui dont vous avez besoin.</p>
-        ${V2BO_GROUPS.map(([g, items]) => `<section class="v2bo-group"><h3>${g}</h3><div class="v2bo-list">${
-            items.map(([k, t, d]) => `<button type="button" class="v2bo-item" onclick="switchBoTab('${k}')"><strong>${t}</strong><span>${d}</span>${flag[k] ? `<em>${flag[k]}</em>` : ""}</button>`).join("")
+        <section class="v2bo-hero">
+            <div>
+                <p class="v2bo-date">${date}</p>
+                <h2 class="v2bo-hi">Bienvenue chez vous${name ? `, ${escapeHTML(name)}` : ""}</h2>
+                <p class="v2bo-sum">Voici vos services. Choisissez celui dont vous avez besoin.</p>
+            </div>
+            <div class="v2bo-today">
+                ${todo ? `<button type="button" onclick="switchBoTab('orders')"><b>${todo}</b>${todo > 1 ? "commandes à traiter" : "commande à traiter"}</button>` : ""}
+                <button type="button" class="-shop" onclick="openShop()">Voir ma boutique</button>
+            </div>
+        </section>
+        ${V2BO_GROUPS.map(([g, c, items]) => `<section class="v2bo-group" style="--gc:${c}"><h3>${g}</h3><div class="v2bo-cards">${
+            items.map(([k, t, d]) => `<button type="button" class="v2bo-card" style="--i:${i++}" onclick="switchBoTab('${k}')"><strong>${t}</strong><span>${d}</span>${flag[k] ? `<em>${flag[k]}</em>` : ""}<u>Ouvrir</u></button>`).join("")
         }</div></section>`).join("")}
     </div>`;
 };
