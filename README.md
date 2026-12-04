@@ -231,3 +231,10 @@ Le code de `js/commun/` sert aux deux pages. Quand une partie est différente en
 | `customers` | Fichier clients, rempli à chaque commande, réservation ou message |
 
 Les visiteurs ne peuvent qu'ajouter des données, par les fonctions `place_order`, `book_slot`, `post_review` et `send_message`. Seul le propriétaire d'une entreprise peut lire et modifier ses données.
+
+## Version 2 (forme « humaine ») — site principal depuis le 4 décembre 2026
+
+- `index.html` est la v2 : même application, nouvelle page d'accueil, barre du haut et écran de connexion redessinés, animations.
+  Elle est produite par `v2/make_v2.py` à partir de l'index généré : `python3 v2/make_v2.py index.html index.html`.
+- `v1/` garde l'ancienne version complète (https://oswaldkora91-bot.github.io/AYO/v1/) pour comparer ou revenir en arrière.
+- `v2/` redirige maintenant vers l'adresse principale.

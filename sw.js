@@ -1,7 +1,7 @@
 // AYO — mode hors connexion (service worker)
 // Garde une copie des fichiers du site sur le téléphone : l'application s'ouvre même sans réseau.
 // Les données (Supabase) ne sont jamais mises en cache : elles viennent toujours du réseau.
-const VERSION = "ayo-2ec5c53885";
+const VERSION = "ayo-v2-1796374975";
 const CDN_CACHE = "ayo-cdn-v1";
 const CORE = [
   "./",

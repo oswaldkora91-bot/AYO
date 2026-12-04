@@ -2,8 +2,12 @@
 Lit le site construit (/home/claude/site/index.html) et écrit /home/claude/site/v2/."""
 import os, re, shutil
 
-SRC = "/home/claude/site/index.html"
-OUT = "/home/claude/site/v2"
+import sys
+# Usage : python3 make_v2.py [source.html sortie.html]
+# Sans argument : site/index.html -> site/v2/index.html (+ boutique.html)
+SRC = sys.argv[1] if len(sys.argv) > 2 else "/home/claude/site/index.html"
+DEST = sys.argv[2] if len(sys.argv) > 2 else None
+OUT = os.path.dirname(DEST) if DEST else "/home/claude/site/v2"
 os.makedirs(OUT, exist_ok=True)
 s = open(SRC, encoding="utf-8").read()
 
@@ -207,6 +211,56 @@ button.rounded-full, a.rounded-full { border-radius: 8px !important; }
 @keyframes v2Ping { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 @keyframes v2Dot { 50% { transform: scale(1.8); opacity: .5; } }
 @keyframes v2Line { to { transform: scaleX(1); } }
+/* Barre du haut, version v2 */
+html:not([data-app="shop"]) header.ayo-head { background: #1E2230 !important; border-bottom: 1px solid rgba(255,255,255,.08) !important; box-shadow: none !important; font-family: "Figtree", system-ui, sans-serif; }
+html:not([data-app="shop"]) .ayo-head .hdr-row > div:first-child > span:first-child { background: none !important; padding: 0 !important; font-family: "Bricolage Grotesque", sans-serif; font-size: 20px !important; font-weight: 700; letter-spacing: -.02em; color: #fff; }
+html:not([data-app="shop"]) .ayo-head .hdr-row > div:first-child > span:first-child > span:first-child { display: none; }
+html:not([data-app="shop"]) .ayo-head .hdr-row > div:first-child > span:nth-child(2) { color: rgba(255,255,255,.55); font-size: 13px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.18); }
+html:not([data-app="shop"]) .ayo-head nav { background: transparent !important; border: 0 !important; padding: 0 !important; gap: 2px !important; }
+html:not([data-app="shop"]) .ayo-head nav button { border-radius: 6px !important; font-size: 13px; color: rgba(255,255,255,.72) !important; background: transparent !important; box-shadow: none !important; }
+html:not([data-app="shop"]) .ayo-head nav button:hover { color: #fff !important; background: rgba(255,255,255,.06) !important; }
+html:not([data-app="shop"]) .ayo-head nav button.bg-brass { color: #fff !important; background: rgba(255,255,255,.1) !important; box-shadow: inset 0 -2px 0 #E8B124 !important; }
+html:not([data-app="shop"]) .ayo-head nav button svg { display: none; }
+html:not([data-app="shop"]) .ayo-head #topbar-orders-badge { background: #E8B124 !important; color: #1E2230 !important; }
+html:not([data-app="shop"]) .ayo-head .hdr-menu > button { border-radius: 6px !important; border: 1px solid rgba(255,255,255,.2) !important; background: transparent !important; font-size: 13px; }
+html:not([data-app="shop"]) .ayo-head .hdr-menu > div { border-radius: 6px !important; border-color: rgba(255,255,255,.15) !important; background: transparent !important; }
+html:not([data-app="shop"]) .ayo-head .curr-btn { border-radius: 4px !important; }
+html:not([data-app="shop"]) .ayo-head .curr-btn.bg-brass { background: #fff !important; color: #1E2230 !important; }
+html:not([data-app="shop"]) .ayo-head .hdr-auth { background: #B23A26 !important; border-radius: 6px !important; box-shadow: none !important; font-size: 13px; }
+html:not([data-app="shop"]) .ayo-head .hdr-auth:hover { background: #9A3020 !important; }
+html:not([data-app="shop"]) .ayo-head .hdr-burger { border-radius: 6px; border-color: rgba(255,255,255,.2); }
+html:not([data-app="shop"]) .ayo-head .hdr-burger span { background: #fff; }
+@media (max-width: 767px) { html:not([data-app="shop"]) .ayo-head .hdr-menu { background: #1E2230; border-color: rgba(255,255,255,.12); border-radius: 10px; } }
+
+/* Écran de connexion, version v2 */
+.aas-backdrop { background: rgba(30,34,48,.55) !important; backdrop-filter: none !important; }
+.aas-card { background: #F5F5F1 !important; border-radius: 14px !important; max-width: 60rem !important; box-shadow: 0 30px 60px -30px rgba(30,34,48,.6) !important; font-family: "Figtree", system-ui, sans-serif; }
+.aas-left { background: #1E2230 !important; color: #fff !important; border-bottom-left-radius: 14px !important; }
+.aas-fade, .aas-stripes, .aas-sun, .aas-blob { display: none !important; }
+.aas-left-content { height: 100%; }
+.aas-mark { font-family: "Bricolage Grotesque", sans-serif !important; background: none !important; color: #fff !important; padding: 0 !important; font-size: 22px !important; letter-spacing: -.02em; }
+.aas-head { font-family: "Bricolage Grotesque", sans-serif !important; font-weight: 700 !important; letter-spacing: -.025em !important; line-height: 1.08 !important; }
+.aas-points li::before { background: #E8B124 !important; border-radius: 2px !important; }
+.v2-aas-ticket { margin-top: auto; background: #fff; color: #1E2230; border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 14px; box-shadow: 0 12px 24px -14px rgba(0,0,0,.6); transform: rotate(-1.2deg); max-width: 22rem; }
+.v2-aas-ticket small { grid-column: 1 / -1; font-size: 12px; color: #6B6F7B; }
+.v2-aas-ticket b { font-weight: 700; }
+.v2-aas-ticket em { grid-column: 1 / -1; font-style: normal; font-size: 12px; font-weight: 700; color: #1F6B3A; }
+.aas-close { border-radius: 6px !important; color: #1E2230 !important; }
+#ayo-auth-screen input, #ayo-auth-screen select, #ayo-auth-screen textarea { border-radius: 8px !important; }
+#ayo-auth-screen input:focus { outline: 2px solid #1E2230; outline-offset: 1px; box-shadow: none !important; }
+#ayo-auth-screen #auth-mode-tabs, #ayo-auth-screen #auth-type-row { border-radius: 8px !important; }
+#ayo-auth-screen #auth-mode-tabs button, #ayo-auth-screen #auth-type-row button { border-radius: 6px !important; }
+#ayo-auth-screen #auth-mode-tabs .bg-darkChoc { color: #fff !important; }
+#ayo-auth-screen form button[type="submit"] { background: #B23A26 !important; color: #fff !important; border-radius: 8px !important; font-size: 14px !important; padding-top: .8rem !important; padding-bottom: .8rem !important; }
+#ayo-auth-screen form button[type="submit"]:hover { background: #9A3020 !important; }
+#ayo-auth-screen form button:not([type="submit"]) { border-radius: 8px !important; }
+@media (max-width: 767px) {
+  .aas-card { border-radius: 0 !important; }
+  .aas-left { min-height: 0 !important; border-radius: 0 !important; }
+  .aas-left-content { padding: 1.2rem 1.2rem 1.4rem !important; }
+  .v2-aas-ticket { display: none; }
+  .aas-close { color: #fff !important; background: rgba(255,255,255,.12) !important; }
+}
 .v2-card.hidden, .v2-home .hidden { display: none !important; }
 /* Back-office v2 : mêmes écrans, habillage plus calme */
 #view-admin { --dl-primary: #B23A26; --dl-dark: #1E2230; --dl-cream: #F5F5F1; background: #F5F5F1; }
@@ -223,9 +277,14 @@ button.rounded-full, a.rounded-full { border-radius: 8px !important; }
 .v2-home :focus-visible { outline: 3px solid #E8B124; outline-offset: 2px; }
 </style>'''
 idx = s.rindex("</body>"); s = s[:idx] + SCRIPT + "\n" + s[idx:]
+s = s.replace("""                        <li>Factures et publications sur les réseaux</li>
+                    </ul>""", """                        <li>Factures et publications sur les réseaux</li>
+                    </ul>
+                    <p class="v2-aas-ticket" aria-hidden="true"><small>Nouvelle commande, 11 h 31</small><span>Serge, poulet braisé et alloco</span><b>3 500 F</b><em>payé Moov</em></p>""", 1)
 s = s.replace("</head>", FONTS + "\n" + CSS + "\n</head>", 1)
-s = s.replace("<title>", "<title>AYO v2 – ", 1) if "<title>" in s else s
+assert s.count('class="v2-aas-ticket"') == 1 and 'id="ayo-v2"' in s
 
-open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(s)
-shutil.copy("/home/claude/site/boutique.html", os.path.join(OUT, "boutique.html"))
+open(DEST or os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(s)
+if not DEST:
+    shutil.copy("/home/claude/site/boutique.html", os.path.join(OUT, "boutique.html"))
 print("ok", len(s))
