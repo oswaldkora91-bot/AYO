@@ -267,6 +267,46 @@ html:not([data-app="shop"]) .ayo-head .hdr-menu > button.ayo-install-menu:hover 
 html:not([data-app="shop"]) .ayo-install-float { background: #1E2230; }
 html:not([data-app="shop"]) .ayo-install-float .ayo-install { color: #fff; }
 html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; }
+@media (min-width: 768px) {
+  html:not([data-app="shop"]) .ayo-head button { white-space: nowrap; }
+  html:not([data-app="shop"]) .ayo-head nav { flex-wrap: nowrap !important; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  html:not([data-app="shop"]) .ayo-head .hdr-right { position: static; }
+  html:not([data-app="shop"]) .ayo-head .hdr-auth { order: 1; }
+  html:not([data-app="shop"]) .ayo-head .hdr-burger { order: 2; display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 40px; height: 40px; padding: 0 11px; border: 1px solid rgba(255,255,255,.2); background: transparent; }
+  html:not([data-app="shop"]) .ayo-head .hdr-burger span { display: block; height: 2px; border-radius: 2px; transition: transform .3s, opacity .2s; }
+  header.ayo-head.menu-open .hdr-burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  header.ayo-head.menu-open .hdr-burger span:nth-child(2) { opacity: 0; }
+  header.ayo-head.menu-open .hdr-burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu { position: absolute; right: 16px; top: calc(100% + 8px); width: 22rem; flex-direction: column; align-items: stretch !important; gap: .6rem !important; padding: .9rem; border-radius: 10px; background: #1E2230; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .3s; z-index: 60; }
+  header.ayo-head.menu-open .hdr-menu { opacity: 1; transform: none; pointer-events: auto; }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu > * { width: 100%; justify-content: center; }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu nav { display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu nav button { justify-content: center; padding: .55rem .4rem !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu > button { padding-top: .65rem !important; padding-bottom: .65rem !important; }
+}
+@media (min-width: 1100px) and (max-width: 1365px) {
+  html:not([data-app="shop"]) .ayo-head .ayo-install-menu { font-size: 0 !important; }
+  html:not([data-app="shop"]) .ayo-head .ayo-install-menu::after { content: "Installer"; font-size: 12px; }
+  html:not([data-app="shop"]) .ayo-head .hdr-auth #topbar-auth-badge { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
+  html:not([data-app="shop"]) .ayo-head .hdr-row { padding-left: .75rem !important; padding-right: .75rem !important; gap: .4rem !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-right, html:not([data-app="shop"]) .ayo-head .hdr-menu { gap: .35rem !important; }
+  html:not([data-app="shop"]) .ayo-head nav button { padding: .3rem .5rem !important; gap: .25rem !important; }
+  html:not([data-app="shop"]) .ayo-head nav button > i, html:not([data-app="shop"]) .ayo-head .hdr-menu > button > i, html:not([data-app="shop"]) .ayo-head .hdr-auth > i, html:not([data-app="shop"]) .ayo-head .hdr-auth > svg, html:not([data-app="shop"]) .ayo-head .hdr-menu > button:not(.ayo-install-menu) > svg { display: none !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu > button:not(.ayo-install-menu) { padding: .3rem .6rem !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-auth { padding: .35rem .6rem !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-auth #topbar-auth-badge { max-width: 8.5rem; }
+}
+@media (min-width: 768px) {
+  html:not([data-app="shop"]) .ayo-head .hdr-menu > button.ayo-install-menu { padding: .38rem .75rem !important; font-size: 12px; margin: 0 !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-menu { flex-wrap: nowrap !important; }
+  html:not([data-app="shop"]) .ayo-head .hdr-row > div:first-child > span:nth-child(2), html:not([data-app="shop"]) .ayo-head .hdr-auth { white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 1365px) {
+  html:not([data-app="shop"]) .ayo-head .hdr-row > div:first-child > span:nth-child(2) { display: none; }
+  html:not([data-app="shop"]) .ayo-head .ayo-install-menu svg { display: none; }
+}
 .v2-card.hidden, .v2-home .hidden { display: none !important; }
 /* Back-office v2 : mêmes écrans, habillage plus calme */
 #view-admin { --dl-primary: #B23A26; --dl-dark: #1E2230; --dl-cream: #F5F5F1; background: #F5F5F1; }
