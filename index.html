@@ -1293,6 +1293,86 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
   els.forEach(function (e) { io.observe(e); });
 })();
 </script>
+<style id="ayo-logo-css">
+.ayo-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#bo-avatar.has-logo, #brand-initials-box.has-logo { background: #fff !important; padding: 3px; overflow: hidden; }
+.ayo-logo-box { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; background: #F5F5F1; border: 1px dashed #C9CBC2; border-radius: 12px; padding: 1.1rem 1.2rem; margin-bottom: 1.6rem; font-family: "Figtree", system-ui, sans-serif; }
+.ayo-logo-prev { width: 84px; height: 84px; border-radius: 12px; background: #fff; border: 1px solid #E3E4DE; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: "Bricolage Grotesque", sans-serif; font-size: 26px; font-weight: 700; color: #1E2230; flex-shrink: 0; }
+.ayo-logo-prev img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.ayo-logo-txt { flex: 1; min-width: 14rem; }
+.ayo-logo-txt h3 { font-size: 18px; font-weight: 700; color: #1E2230; margin: 0 0 .2rem; }
+.ayo-logo-txt p { font-size: 14px; color: #5A5F6C; margin: 0; }
+.ayo-logo-act { display: flex; gap: .5rem; flex-wrap: wrap; }
+.ayo-logo-act label, .ayo-logo-act button { cursor: pointer; border-radius: 8px; padding: .6rem 1rem; font-size: 14px; font-weight: 700; }
+.ayo-logo-act label { background: #B23A26; color: #fff; }
+.ayo-logo-act label:hover { background: #9A3020; }
+.ayo-logo-act label:focus-within { outline: 2px solid #1E2230; outline-offset: 2px; }
+.ayo-logo-act button { background: #fff; color: #1E2230; border: 1px solid #C9CBC2; }
+.ayo-logo-act input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+</style>
+<script id="ayo-logo-js">
+/* Logo de l'entreprise : envoyé dans « Votre entreprise », affiché dans l'espace et sur la boutique */
+function ayoLogo() { return (appState.company && typeof appState.company.logo === "string" && appState.company.logo.startsWith("data:image/")) ? appState.company.logo : ""; }
+function ayoApplyLogo() {
+    const logo = ayoLogo();
+    ["bo-avatar", "brand-initials-box"].forEach(id => {
+        const el = document.getElementById(id); if (!el) return;
+        if (logo) { el.innerHTML = `<img class="ayo-logo-img" src="${logo}" alt="Logo">`; el.classList.add("has-logo"); }
+        else if (el.classList.contains("has-logo")) { el.classList.remove("has-logo"); el.textContent = ((appState.tenant?.name || "DS").split(" ").slice(0, 2).map(w => w[0]).join("") || "DS").toUpperCase(); }
+    });
+    const prev = document.getElementById("ayo-logo-prev");
+    if (prev) prev.innerHTML = logo ? `<img src="${logo}" alt="Votre logo">` : escapeHTML(((appState.tenant?.name || "DS").split(" ").slice(0, 2).map(w => w[0]).join("") || "DS").toUpperCase());
+    const rm = document.getElementById("ayo-logo-rm"); if (rm) rm.classList.toggle("hidden", !logo);
+    const lb = document.getElementById("ayo-logo-lbl"); if (lb) lb.firstChild.textContent = logo ? "Changer le logo" : "Ajouter mon logo";
+}
+function ayoReadLogo(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { showToast("Choisissez une image (PNG, JPG ou SVG).", "info"); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast("Cette image est trop lourde (5 Mo au maximum).", "info"); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const max = 256, r = Math.min(1, max / Math.max(img.width || max, img.height || max));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round((img.width || max) * r)); c.height = Math.max(1, Math.round((img.height || max) * r));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            let data = c.toDataURL("image/png");
+            if (data.length > 180000) data = c.toDataURL("image/webp", .9);
+            ensureCompany().logo = data;
+            afterCompanyChange("Logo enregistré. Il apparaît sur votre boutique.");
+            ayoApplyLogo();
+            if (typeof currentBoTab !== "undefined" && currentBoTab === "home" && typeof renderBoHome === "function") renderBoHome();
+        };
+        img.onerror = () => showToast("Cette image n'a pas pu être lue. Essayez un fichier PNG ou JPG.", "info");
+        img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+}
+function ayoRemoveLogo() {
+    if (!ayoLogo()) return;
+    delete ensureCompany().logo;
+    afterCompanyChange("Logo retiré.");
+    ayoApplyLogo();
+}
+function ayoMountLogoBox() {
+    const panel = document.getElementById("bo-panel-company");
+    if (!panel || document.getElementById("ayo-logo-box")) return;
+    const box = document.createElement("div");
+    box.id = "ayo-logo-box"; box.className = "ayo-logo-box";
+    box.innerHTML = `<div id="ayo-logo-prev" class="ayo-logo-prev"></div>
+        <div class="ayo-logo-txt"><h3>Votre logo</h3><p>Facultatif. Il s'affiche sur votre boutique et dans votre espace. PNG ou JPG, de préférence carré.</p></div>
+        <div class="ayo-logo-act">
+            <label id="ayo-logo-lbl">Ajouter mon logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="ayoReadLogo(this.files[0]); this.value=''"></label>
+            <button type="button" id="ayo-logo-rm" class="hidden" onclick="ayoRemoveLogo()">Retirer</button>
+        </div>`;
+    panel.insertBefore(box, panel.firstChild);
+}
+const _updateBrandHeaderUI_logo = updateBrandHeaderUI;
+updateBrandHeaderUI = function () { const r = _updateBrandHeaderUI_logo.apply(this, arguments); try { ayoApplyLogo(); } catch (e) {} return r; };
+function ayoLogoInit() { try { ayoMountLogoBox(); ayoApplyLogo(); } catch (e) {} }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ayoLogoInit); else ayoLogoInit();
+</script>
 <style id="ayo-v2-bo">
 #bo-panel-home .v2bo { max-width: 64rem; font-family: "Figtree", system-ui, sans-serif; color: #1E2230; padding-bottom: 3rem; }
 .v2bo-hero { position: relative; overflow: hidden; background: #1E2230; color: #fff; border-radius: 14px; padding: clamp(1.5rem, 3vw, 2.4rem); margin-bottom: 2.4rem; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.2rem 2rem; }
@@ -1306,6 +1386,8 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
 .v2bo-today button { background: #fff; color: #1E2230; border-radius: 8px; padding: .6rem .9rem; font-size: 14px; font-weight: 700; }
 .v2bo-today button b { color: #B23A26; margin-right: .25rem; }
 .v2bo-today button.-shop { background: #E8B124; }
+.v2bo-today button.-logo { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.v2bo-logo { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; padding: 6px; margin-bottom: 1rem; display: block; }
 .v2bo-today button:hover { transform: translateY(-1px); }
 .v2bo-group { margin-bottom: 2.2rem; }
 .v2bo-group h3 { display: flex; align-items: center; gap: .6rem; font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 .9rem; }
@@ -1334,6 +1416,14 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
   .v2bo-card { animation: v2Up .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.12s + var(--i) * .04s); }
 }
 @media (prefers-reduced-motion: reduce) { .v2bo-card, .v2bo-card::before { transition: none; } .v2bo-card:hover { transform: none; } }
+#bo-nav .bo-item > i, #bo-nav .bo-item > svg { display: none !important; }
+@media (min-width: 1024px) {
+  #bo-nav .v2-gl { letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.55); }
+  #bo-nav .v2-gl::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--gc); }
+  #bo-nav .bo-item { font-size: 14px; }
+}
+#bo-nav .bo-item.is-active { background: rgba(255,255,255,.1); color: #fff; }
+#bo-nav .bo-item::before { background: #E8B124; }
 @keyframes v2boSun { from { transform: scale(.3); opacity: 0; } }
 </style>
 <script id="ayo-v2-bo-js">
@@ -1370,12 +1460,14 @@ renderBoHome = function () {
     panel.innerHTML = `<div class="v2bo">
         <section class="v2bo-hero">
             <div>
+                ${typeof ayoLogo === "function" && ayoLogo() ? `<img class="v2bo-logo" src="${ayoLogo()}" alt="Logo de ${escapeHTML(name)}">` : ""}
                 <p class="v2bo-date">${date}</p>
                 <h2 class="v2bo-hi">Bienvenue chez vous${name ? `, ${escapeHTML(name)}` : ""}</h2>
                 <p class="v2bo-sum">Voici vos services. Choisissez celui dont vous avez besoin.</p>
             </div>
             <div class="v2bo-today">
                 ${todo ? `<button type="button" onclick="switchBoTab('orders')"><b>${todo}</b>${todo > 1 ? "commandes à traiter" : "commande à traiter"}</button>` : ""}
+                ${typeof ayoLogo === "function" && !ayoLogo() ? `<button type="button" class="-logo" onclick="switchBoTab('company')">Ajouter votre logo</button>` : ""}
                 <button type="button" class="-shop" onclick="openShop()">Voir ma boutique</button>
             </div>
         </section>
@@ -1384,6 +1476,27 @@ renderBoHome = function () {
         }</div></section>`).join("")}
     </div>`;
 };
+function v2boSidebar() {
+    const nav = document.getElementById("bo-nav");
+    if (!nav || nav.dataset.v2) return;
+    const btn = k => document.getElementById(`bo-btn-${k}`);
+    const groups = [["", "", [["home", "Accueil"]]]].concat(V2BO_GROUPS.map(([g, c, items]) => [g, c, items.map(([k, t]) => [k, t])]));
+    const code = btn("code")?.closest(".bo-group");
+    const frag = document.createDocumentFragment();
+    groups.forEach(([g, c, items]) => {
+        const div = document.createElement("div"); div.className = "bo-group";
+        if (g) { const p = document.createElement("p"); p.className = "bo-group-label v2-gl"; p.style.setProperty("--gc", c === "#1E2230" ? "#A0A6B2" : c); p.textContent = g; div.appendChild(p); }
+        items.forEach(([k, t]) => { const b = btn(k); if (!b) return; const sp = b.querySelector("span.truncate"); if (sp) sp.textContent = t; div.appendChild(b); });
+        frag.appendChild(div);
+    });
+    [...nav.children].forEach(ch => { if (ch !== code) ch.remove(); });
+    nav.insertBefore(frag, code || null);
+    nav.dataset.v2 = "1";
+    // mêmes noms dans l'en-tête de chaque service
+    if (typeof BO_META !== "undefined") V2BO_GROUPS.forEach(([g, , items]) => items.forEach(([k, t, d]) => { if (BO_META[k]) BO_META[k][0] = g; }));
+    if (typeof BO_SVC !== "undefined") V2BO_GROUPS.forEach(([, , items]) => items.forEach(([k, t]) => { if (BO_SVC[k]) BO_SVC[k].title = t; }));
+}
+try { v2boSidebar(); } catch (e) {}
 if (document.getElementById("bo-panel-home") && !document.getElementById("bo-panel-home").classList.contains("hidden") && typeof appState !== "undefined" && appState.isAdminAuthenticated) renderBoHome();
 </script>
 

@@ -11,6 +11,8 @@
 .v2bo-today button { background: #fff; color: #1E2230; border-radius: 8px; padding: .6rem .9rem; font-size: 14px; font-weight: 700; }
 .v2bo-today button b { color: #B23A26; margin-right: .25rem; }
 .v2bo-today button.-shop { background: #E8B124; }
+.v2bo-today button.-logo { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.v2bo-logo { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; padding: 6px; margin-bottom: 1rem; display: block; }
 .v2bo-today button:hover { transform: translateY(-1px); }
 .v2bo-group { margin-bottom: 2.2rem; }
 .v2bo-group h3 { display: flex; align-items: center; gap: .6rem; font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 .9rem; }
@@ -39,6 +41,14 @@
   .v2bo-card { animation: v2Up .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.12s + var(--i) * .04s); }
 }
 @media (prefers-reduced-motion: reduce) { .v2bo-card, .v2bo-card::before { transition: none; } .v2bo-card:hover { transform: none; } }
+#bo-nav .bo-item > i, #bo-nav .bo-item > svg { display: none !important; }
+@media (min-width: 1024px) {
+  #bo-nav .v2-gl { letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.55); }
+  #bo-nav .v2-gl::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--gc); }
+  #bo-nav .bo-item { font-size: 14px; }
+}
+#bo-nav .bo-item.is-active { background: rgba(255,255,255,.1); color: #fff; }
+#bo-nav .bo-item::before { background: #E8B124; }
 @keyframes v2boSun { from { transform: scale(.3); opacity: 0; } }
 </style>
 <script id="ayo-v2-bo-js">
@@ -75,12 +85,14 @@ renderBoHome = function () {
     panel.innerHTML = `<div class="v2bo">
         <section class="v2bo-hero">
             <div>
+                ${typeof ayoLogo === "function" && ayoLogo() ? `<img class="v2bo-logo" src="${ayoLogo()}" alt="Logo de ${escapeHTML(name)}">` : ""}
                 <p class="v2bo-date">${date}</p>
                 <h2 class="v2bo-hi">Bienvenue chez vous${name ? `, ${escapeHTML(name)}` : ""}</h2>
                 <p class="v2bo-sum">Voici vos services. Choisissez celui dont vous avez besoin.</p>
             </div>
             <div class="v2bo-today">
                 ${todo ? `<button type="button" onclick="switchBoTab('orders')"><b>${todo}</b>${todo > 1 ? "commandes à traiter" : "commande à traiter"}</button>` : ""}
+                ${typeof ayoLogo === "function" && !ayoLogo() ? `<button type="button" class="-logo" onclick="switchBoTab('company')">Ajouter votre logo</button>` : ""}
                 <button type="button" class="-shop" onclick="openShop()">Voir ma boutique</button>
             </div>
         </section>
@@ -89,5 +101,26 @@ renderBoHome = function () {
         }</div></section>`).join("")}
     </div>`;
 };
+function v2boSidebar() {
+    const nav = document.getElementById("bo-nav");
+    if (!nav || nav.dataset.v2) return;
+    const btn = k => document.getElementById(`bo-btn-${k}`);
+    const groups = [["", "", [["home", "Accueil"]]]].concat(V2BO_GROUPS.map(([g, c, items]) => [g, c, items.map(([k, t]) => [k, t])]));
+    const code = btn("code")?.closest(".bo-group");
+    const frag = document.createDocumentFragment();
+    groups.forEach(([g, c, items]) => {
+        const div = document.createElement("div"); div.className = "bo-group";
+        if (g) { const p = document.createElement("p"); p.className = "bo-group-label v2-gl"; p.style.setProperty("--gc", c === "#1E2230" ? "#A0A6B2" : c); p.textContent = g; div.appendChild(p); }
+        items.forEach(([k, t]) => { const b = btn(k); if (!b) return; const sp = b.querySelector("span.truncate"); if (sp) sp.textContent = t; div.appendChild(b); });
+        frag.appendChild(div);
+    });
+    [...nav.children].forEach(ch => { if (ch !== code) ch.remove(); });
+    nav.insertBefore(frag, code || null);
+    nav.dataset.v2 = "1";
+    // mêmes noms dans l'en-tête de chaque service
+    if (typeof BO_META !== "undefined") V2BO_GROUPS.forEach(([g, , items]) => items.forEach(([k, t, d]) => { if (BO_META[k]) BO_META[k][0] = g; }));
+    if (typeof BO_SVC !== "undefined") V2BO_GROUPS.forEach(([, , items]) => items.forEach(([k, t]) => { if (BO_SVC[k]) BO_SVC[k].title = t; }));
+}
+try { v2boSidebar(); } catch (e) {}
 if (document.getElementById("bo-panel-home") && !document.getElementById("bo-panel-home").classList.contains("hidden") && typeof appState !== "undefined" && appState.isAdminAuthenticated) renderBoHome();
 </script>

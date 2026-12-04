@@ -238,3 +238,7 @@ Les visiteurs ne peuvent qu'ajouter des données, par les fonctions `place_order
   Elle est produite par `v2/make_v2.py` à partir de l'index généré : `python3 v2/make_v2.py index.html index.html`.
 - `v1/` garde l'ancienne version complète (https://oswaldkora91-bot.github.io/AYO/v1/) pour comparer ou revenir en arrière.
 - `v2/` redirige maintenant vers l'adresse principale.
+
+### Logo de l'entreprise et menu du Back-Office (v2)
+- Le logo s'envoie dans Back-Office > Votre entreprise. Il est réduit à 256 px et enregistré dans `company.logo` (donc public et synchronisé avec Supabase comme le reste de `company`).
+- Le code est dans `v2/v2parts/logo.html` (injecté dans `index.html` et `boutique.html`) et `v2/v2parts/bo-home.html` (accueil et menu latéral en 4 groupes).

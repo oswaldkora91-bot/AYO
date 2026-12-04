@@ -322,7 +322,7 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
 #view-admin .bo-page-stamp { border-radius: 12px; aspect-ratio: auto; padding: 14px; }
 .v2-home :focus-visible { outline: 3px solid #E8B124; outline-offset: 2px; }
 </style>'''
-idx = s.rindex("</body>"); s = s[:idx] + SCRIPT + "\n" + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2parts", "bo-home.html"), encoding="utf-8").read() + "\n" + s[idx:]
+idx = s.rindex("</body>"); s = s[:idx] + SCRIPT + "\n" + "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2parts", f), encoding="utf-8").read() for f in ("logo.html", "bo-home.html")) + "\n" + s[idx:]
 s = s.replace("""                        <li>Factures et publications sur les réseaux</li>
                     </ul>""", """                        <li>Factures et publications sur les réseaux</li>
                     </ul>
