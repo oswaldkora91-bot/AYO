@@ -39,7 +39,9 @@ HOME = f'''<section id="view-pro" class="hidden v2-home">
           <li><span>10 h 12</span><span>Awa, 2 riz au poisson et 1 bissap</span><b>4 500 F</b><em>payé MoMo</em></li>
           <li><span>10 h 40</span><span>Koffi, gâteau d'anniversaire pour 16 h</span><b>18 000 F</b><em>payé carte</em></li>
           <li><span>11 h 05</span><span>Mireille, 3 glaces vanille</span><b>3 000 F</b><em class="v2-due">à la livraison</em></li>
+          <li class="v2-new"><span>11 h 31</span><span>Serge, poulet braisé et alloco</span><b>3 500 F</b><em>payé Moov</em></li>
         </ul>
+        <p class="v2-ping" aria-hidden="true"><span></span>Nouvelle commande</p>
       </figure>
     </div>
     <div class="v2-hero-side">
@@ -64,7 +66,7 @@ HOME = f'''<section id="view-pro" class="hidden v2-home">
   <div class="v2-band">
     <div class="v2-wrap">
       <h2>De l'inscription à la première commande</h2>
-      <ol class="v2-steps">
+      <ol class="v2-steps v2-reveal">
         <li><b>1</b><h3>Inscrivez votre commerce</h3><p>Le nom, la ville, le type de commerce et votre numéro WhatsApp. Deux minutes.</p></li>
         <li><b>2</b><h3>Ajoutez vos produits</h3><p>Le nom, le prix et une photo prise au téléphone. Vous les changez quand vous voulez.</p></li>
         <li><b>3</b><h3>Partagez votre lien</h3><p>Dans votre statut WhatsApp, votre bio Instagram ou sous vos vidéos TikTok. Les commandes arrivent dans votre espace.</p></li>
@@ -77,16 +79,16 @@ HOME = f'''<section id="view-pro" class="hidden v2-home">
       <h2>Ce que vous trouvez dans votre espace</h2>
       <p class="v2-muted">Touchez une ligne : elle s'ouvre après votre connexion.</p>
     </div>
-    <div id="pro-services-grid" class="v2-svc-list">{svc_html}</div>
+    <div id="pro-services-grid" class="v2-svc-list v2-reveal">{svc_html}</div>
   </div>
 
-  <div class="v2-wrap v2-trust">
+  <div class="v2-wrap v2-trust v2-reveal">
     <div><h3>Votre argent va chez vous</h3><p>Les paiements arrivent sur votre propre compte FedaPay. AYO ne touche jamais l'argent de vos ventes.</p></div>
     <div><h3>Vos clients d'ici et d'ailleurs</h3><p>Prix en francs CFA, en euros ou en dollars, pour la famille qui commande depuis l'étranger.</p></div>
     <div><h3>Votre compte protégé</h3><p>Mot de passe chiffré, et un code par e-mail à chaque connexion si vous le voulez.</p></div>
   </div>
 
-  <div class="v2-wrap v2-end">
+  <div class="v2-wrap v2-end v2-reveal">
     <h2>Ouvrez votre boutique aujourd'hui.</h2>
     <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
   </div>
@@ -97,6 +99,7 @@ j = s.index("</section>", s.index('id="pro-services-grid"')) + len("</section>")
 s = s[:i] + HOME + s[j:]
 
 # ---------- 2. Habillage : couleurs, polices, effets retirés ----------
+SCRIPT = '<script>\n(function () {\n  var els = document.querySelectorAll(".v2-reveal");\n  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("v2-in"); }); return; }\n  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("v2-in"); io.unobserve(e.target); } }); }, { threshold: 0.2 });\n  els.forEach(function (e) { io.observe(e); });\n})();\n</script>'
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">'
 CSS = r'''<style id="ayo-v2">
 :root { --c-vanilla: 245 245 241; --c-vanillaDark: 233 234 227; --c-darkChoc: 30 34 48; --c-cocoaSoft: 74 80 96; --c-caramel: 178 58 38; --c-brass: 232 177 36; --c-beech: 160 166 178; --c-sage: 31 107 58; --c-sageLight: 226 238 229; }
@@ -175,6 +178,35 @@ button.rounded-full, a.rounded-full { border-radius: 8px !important; }
 @keyframes v2Fade { to { opacity: 1; } }
 @keyframes v2Stamp { to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { @keyframes v2Note { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } } }
+/* Autres animations : nouvelle commande en direct, apparitions au défilement, survols */
+.v2-note { position: relative; }
+.v2-ping { position: absolute; right: 18px; top: -16px; margin: 0; display: none; align-items: center; gap: 8px; background: #1E2230; color: #fff; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 99px; }
+.v2-ping span { width: 8px; height: 8px; border-radius: 50%; background: #E8B124; }
+.v2-btn { transition: transform .15s ease, background-color .15s ease; }
+.v2-btn:hover { transform: translateY(-2px); }
+.v2-btn:active { transform: translateY(0); }
+.v2-svc svg { transition: transform .25s ease; }
+.v2-svc:hover svg { transform: translateX(3px) rotate(-6deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .v2-ping { display: inline-flex; opacity: 0; animation: v2Ping 1.6s 4.1s cubic-bezier(.2,.8,.2,1) forwards; }
+  .v2-ping span { animation: v2Dot 1s 4.1s ease-in-out 3; }
+  .v2-note li.v2-new { opacity: 0; animation: v2Fade .3s 4.5s forwards; }
+  .v2-note li.v2-new > span:nth-child(2) { animation-delay: 4.6s; }
+  .v2-note li.v2-new b { animation-delay: 5.25s; }
+  .v2-note li.v2-new em { animation-delay: 5.45s; }
+  .v2-reveal:not(.v2-in) > * { opacity: 0; transform: translateY(16px); }
+  .v2-reveal.v2-in > * { animation: v2Up .55s cubic-bezier(.2,.7,.2,1) both; }
+  .v2-reveal.v2-in > *:nth-child(2) { animation-delay: .08s; } .v2-reveal.v2-in > *:nth-child(3) { animation-delay: .16s; }
+  .v2-reveal.v2-in > *:nth-child(4) { animation-delay: .24s; } .v2-reveal.v2-in > *:nth-child(5) { animation-delay: .32s; } .v2-reveal.v2-in > *:nth-child(6) { animation-delay: .4s; }
+  .v2-reveal.v2-in > *:nth-child(n+7) { animation-delay: .48s; }
+  .v2-steps li { border-top-color: transparent; position: relative; }
+  .v2-steps li::before { content: ""; position: absolute; left: 0; top: -2px; height: 2px; width: 100%; background: #F5F5F1; transform: scaleX(0); transform-origin: left; }
+  .v2-steps.v2-in li::before { animation: v2Line .7s cubic-bezier(.6,0,.2,1) forwards; }
+  .v2-steps.v2-in li:nth-child(2)::before { animation-delay: .2s; } .v2-steps.v2-in li:nth-child(3)::before { animation-delay: .4s; }
+}
+@keyframes v2Ping { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes v2Dot { 50% { transform: scale(1.8); opacity: .5; } }
+@keyframes v2Line { to { transform: scaleX(1); } }
 .v2-card.hidden, .v2-home .hidden { display: none !important; }
 /* Back-office v2 : mêmes écrans, habillage plus calme */
 #view-admin { --dl-primary: #B23A26; --dl-dark: #1E2230; --dl-cream: #F5F5F1; background: #F5F5F1; }
@@ -190,6 +222,7 @@ button.rounded-full, a.rounded-full { border-radius: 8px !important; }
 #view-admin .bo-page-stamp { border-radius: 12px; aspect-ratio: auto; padding: 14px; }
 .v2-home :focus-visible { outline: 3px solid #E8B124; outline-offset: 2px; }
 </style>'''
+idx = s.rindex("</body>"); s = s[:idx] + SCRIPT + "\n" + s[idx:]
 s = s.replace("</head>", FONTS + "\n" + CSS + "\n</head>", 1)
 s = s.replace("<title>", "<title>AYO v2 – ", 1) if "<title>" in s else s
 
