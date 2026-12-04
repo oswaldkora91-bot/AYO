@@ -157,6 +157,24 @@ button.rounded-full, a.rounded-full { border-radius: 8px !important; }
 .v2-trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; padding-top: 48px; padding-bottom: 72px; }
 .v2-trust p { margin: 0; color: #4A5060; font-size: 15.5px; line-height: 1.6; }
 .v2-end { border-top: 1px solid #C9CCC2; padding-top: 56px; padding-bottom: 80px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+/* Animation d'accueil : les commandes du jour s'écrivent une à une, puis le paiement se tamponne (une seule fois, ~3 s) */
+@media (prefers-reduced-motion: no-preference) {
+  .v2-hero-text h1, .v2-lead, .v2-actions, .v2-small { animation: v2Up .6s cubic-bezier(.2,.7,.2,1) both; }
+  .v2-lead { animation-delay: .08s; } .v2-actions { animation-delay: .16s; } .v2-small { animation-delay: .22s; }
+  .v2-note { animation: v2Note .7s .35s cubic-bezier(.2,.7,.2,1) both; }
+  .v2-note li > span:nth-child(2) { clip-path: inset(0 100% 0 0); animation: v2Write .7s steps(28, end) forwards; }
+  .v2-note li b { opacity: 0; animation: v2Fade .3s forwards; }
+  .v2-note li em { opacity: 0; transform: scale(1.8) rotate(-8deg); animation: v2Stamp .35s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .v2-note li:nth-child(1) > span:nth-child(2) { animation-delay: .9s; }  .v2-note li:nth-child(1) b { animation-delay: 1.55s; } .v2-note li:nth-child(1) em { animation-delay: 1.75s; }
+  .v2-note li:nth-child(2) > span:nth-child(2) { animation-delay: 1.85s; } .v2-note li:nth-child(2) b { animation-delay: 2.5s; }  .v2-note li:nth-child(2) em { animation-delay: 2.7s; }
+  .v2-note li:nth-child(3) > span:nth-child(2) { animation-delay: 2.8s; }  .v2-note li:nth-child(3) b { animation-delay: 3.45s; } .v2-note li:nth-child(3) em { animation-delay: 3.65s; }
+}
+@keyframes v2Up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes v2Note { from { opacity: 0; transform: translateY(18px) rotate(-2deg); } to { opacity: 1; transform: rotate(-0.6deg); } }
+@keyframes v2Write { to { clip-path: inset(0 0 0 0); } }
+@keyframes v2Fade { to { opacity: 1; } }
+@keyframes v2Stamp { to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { @keyframes v2Note { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } } }
 .v2-card.hidden, .v2-home .hidden { display: none !important; }
 /* Back-office v2 : mêmes écrans, habillage plus calme */
 #view-admin { --dl-primary: #B23A26; --dl-dark: #1E2230; --dl-cream: #F5F5F1; background: #F5F5F1; }
