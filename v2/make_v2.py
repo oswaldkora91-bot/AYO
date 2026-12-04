@@ -261,6 +261,12 @@ html:not([data-app="shop"]) .ayo-head .hdr-burger span { background: #fff; }
   .v2-aas-ticket { display: none; }
   .aas-close { color: #fff !important; background: rgba(255,255,255,.12) !important; }
 }
+/* Bouton « Installer l'application » lisible dans le menu bleu nuit */
+html:not([data-app="shop"]) .ayo-head .hdr-menu > button.ayo-install-menu { background: #E8B124 !important; color: #1E2230 !important; border: 0 !important; font-weight: 800; margin: 0; }
+html:not([data-app="shop"]) .ayo-head .hdr-menu > button.ayo-install-menu:hover { background: #F0C24A !important; }
+html:not([data-app="shop"]) .ayo-install-float { background: #1E2230; }
+html:not([data-app="shop"]) .ayo-install-float .ayo-install { color: #fff; }
+html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; }
 .v2-card.hidden, .v2-home .hidden { display: none !important; }
 /* Back-office v2 : mêmes écrans, habillage plus calme */
 #view-admin { --dl-primary: #B23A26; --dl-dark: #1E2230; --dl-cream: #F5F5F1; background: #F5F5F1; }
