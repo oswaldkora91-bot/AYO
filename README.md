@@ -81,6 +81,13 @@ Un commerçant peut demander un code à chaque connexion (à l'inscription ou da
 **Réglage obligatoire une fois :** Supabase › *Authentication* › *Emails* › modèle **Magic Link** : remplacez le contenu par par exemple
 `<h2>Votre code AYO</h2><p>Code de connexion : <strong>{{ .Token }}</strong></p><p>Il expire dans quelques minutes.</p>`
 
+## Version 2 (à l'essai) : `v2/`
+
+Une nouvelle version de l'accueil et de l'habillage, plus sobre et plus humaine, à essayer sans toucher au site actuel :
+https://oswaldkora91-bot.github.io/AYO/v2/
+
+Même application, mêmes comptes et même base de données ; seuls la page d'accueil et les couleurs et polices changent. Elle est produite par `v2/make_v2.py` à partir du site construit.
+
 ## Mettre en ligne
 
 Le dossier se publie tel quel sur Vercel, Netlify ou tout hébergeur de fichiers statiques. `vercel.json` sert `boutique.html` à l'adresse `/boutique`.

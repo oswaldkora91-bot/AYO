@@ -1,0 +1,180 @@
+"""AYO v2 : même application, page d'accueil réécrite et habillage plus humain.
+Lit le site construit (/home/claude/site/index.html) et écrit /home/claude/site/v2/."""
+import os, re, shutil
+
+SRC = "/home/claude/site/index.html"
+OUT = "/home/claude/site/v2"
+os.makedirs(OUT, exist_ok=True)
+s = open(SRC, encoding="utf-8").read()
+
+# ---------- 1. Nouvelle page d'accueil (mêmes identifiants utiles au code : pro-login-slot, pro-logged-box) ----------
+SERVICES = [
+    ("orders", "clipboard-list", "Commandes", "Chaque commande arrive avec son statut : reçue, en préparation, prête."),
+    ("payments", "smartphone", "Paiement Mobile Money et carte", "MTN MoMo, Moov Money et cartes, versés sur votre compte FedaPay."),
+    ("gallery", "store", "Votre boutique en ligne", "Une adresse à votre nom, à coller dans WhatsApp, Instagram ou TikTok."),
+    ("account", "package", "Carte, stock et achats", "Vos plats et produits, leurs prix, ce qui reste en stock."),
+    ("tickets", "calendar-check", "Réservations et devis", "Les demandes pour un anniversaire, un mariage, un repas de groupe."),
+    ("notifs", "message-circle", "Messages aux clients", "Le client est prévenu quand sa commande avance."),
+    ("campaigns", "share-2", "Partage sur les réseaux", "Une image et un texte prêts à publier, avec votre code promo."),
+    ("feedback", "star", "Avis clients", "Les avis de vos clients, que vous publiez sur votre page."),
+    ("costs", "calculator", "Coûts et marges", "Ce que vous coûte un plat, ce qu'il vous rapporte."),
+]
+svc_html = "".join(
+    f'''<button type="button" onclick="openProService('{k}')" class="pro-service v2-svc"><i data-lucide="{ic}" aria-hidden="true"></i><span><strong>{t}</strong><span>{d}</span></span></button>'''
+    for k, ic, t, d in SERVICES)
+
+HOME = f'''<section id="view-pro" class="hidden v2-home">
+  <div class="v2-wrap v2-hero">
+    <div class="v2-hero-text">
+      <h1>Vos clients commandent en ligne.<br>Vous recevez l'argent sur votre Mobile Money.</h1>
+      <p class="v2-lead">AYO met votre restaurant, votre pâtisserie ou votre boutique en ligne en quelques minutes. Vous ajoutez vos produits, vous partagez votre lien, et chaque commande arrive chez vous, déjà payée ou à régler à la livraison.</p>
+      <div class="v2-actions">
+        <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
+        <button type="button" onclick="switchView('client')" class="v2-btn v2-btn-ghost">Voir une boutique d'exemple</button>
+      </div>
+      <p class="v2-small">Inscription gratuite. Vous voulez juste regarder ? <button type="button" onclick="demoLogin()" class="v2-link">Ouvrez le compte de démonstration</button>.</p>
+      <figure class="v2-note" aria-label="Exemple de commandes du jour">
+        <figcaption>Samedi, commandes du jour <span>(exemple)</span></figcaption>
+        <ul>
+          <li><span>10 h 12</span><span>Awa, 2 riz au poisson et 1 bissap</span><b>4 500 F</b><em>payé MoMo</em></li>
+          <li><span>10 h 40</span><span>Koffi, gâteau d'anniversaire pour 16 h</span><b>18 000 F</b><em>payé carte</em></li>
+          <li><span>11 h 05</span><span>Mireille, 3 glaces vanille</span><b>3 000 F</b><em class="v2-due">à la livraison</em></li>
+        </ul>
+      </figure>
+    </div>
+    <div class="v2-hero-side">
+      <div id="pro-login-slot">
+        <div class="v2-card">
+          <h3>Votre boutique, en deux minutes</h3>
+          <p class="v2-muted">Inscription gratuite. Votre boutique est en ligne dès la fin de l'inscription.</p>
+          <button type="button" onclick="openAuthScreen('signup')" class="v2-btn v2-btn-main" style="width:100%">Créer mon compte</button>
+          <button type="button" onclick="openAuthScreen('login')" class="v2-btn v2-btn-ghost" style="width:100%">Se connecter</button>
+        </div>
+      </div>
+      <div id="pro-logged-box" class="hidden v2-card">
+        <p class="v2-ok">Vous êtes connecté</p>
+        <h3 id="pro-logged-name">Session entreprise ouverte</h3>
+        <p class="v2-muted">Reprenez là où vous en étiez.</p>
+        <button type="button" onclick="goToProService('gallery')" class="v2-btn v2-btn-main" style="width:100%">Ouvrir mon espace</button>
+        <button type="button" onclick="logoutAdmin()" class="v2-btn v2-btn-ghost" style="width:100%">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="v2-band">
+    <div class="v2-wrap">
+      <h2>De l'inscription à la première commande</h2>
+      <ol class="v2-steps">
+        <li><b>1</b><h3>Inscrivez votre commerce</h3><p>Le nom, la ville, le type de commerce et votre numéro WhatsApp. Deux minutes.</p></li>
+        <li><b>2</b><h3>Ajoutez vos produits</h3><p>Le nom, le prix et une photo prise au téléphone. Vous les changez quand vous voulez.</p></li>
+        <li><b>3</b><h3>Partagez votre lien</h3><p>Dans votre statut WhatsApp, votre bio Instagram ou sous vos vidéos TikTok. Les commandes arrivent dans votre espace.</p></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="v2-wrap v2-services">
+    <div class="v2-services-head">
+      <h2>Ce que vous trouvez dans votre espace</h2>
+      <p class="v2-muted">Touchez une ligne : elle s'ouvre après votre connexion.</p>
+    </div>
+    <div id="pro-services-grid" class="v2-svc-list">{svc_html}</div>
+  </div>
+
+  <div class="v2-wrap v2-trust">
+    <div><h3>Votre argent va chez vous</h3><p>Les paiements arrivent sur votre propre compte FedaPay. AYO ne touche jamais l'argent de vos ventes.</p></div>
+    <div><h3>Vos clients d'ici et d'ailleurs</h3><p>Prix en francs CFA, en euros ou en dollars, pour la famille qui commande depuis l'étranger.</p></div>
+    <div><h3>Votre compte protégé</h3><p>Mot de passe chiffré, et un code par e-mail à chaque connexion si vous le voulez.</p></div>
+  </div>
+
+  <div class="v2-wrap v2-end">
+    <h2>Ouvrez votre boutique aujourd'hui.</h2>
+    <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
+  </div>
+</section>'''
+
+i = s.index('<section id="view-pro"')
+j = s.index("</section>", s.index('id="pro-services-grid"')) + len("</section>")
+s = s[:i] + HOME + s[j:]
+
+# ---------- 2. Habillage : couleurs, polices, effets retirés ----------
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">'
+CSS = r'''<style id="ayo-v2">
+:root { --c-vanilla: 245 245 241; --c-vanillaDark: 233 234 227; --c-darkChoc: 30 34 48; --c-cocoaSoft: 74 80 96; --c-caramel: 178 58 38; --c-brass: 232 177 36; --c-beech: 160 166 178; --c-sage: 31 107 58; --c-sageLight: 226 238 229; }
+html:not([data-sstyle]) body, body { font-family: 'Figtree', system-ui, sans-serif; background-color: #F5F5F1; color: #1E2230; }
+#view-pro h1, #view-pro h2, #view-pro h3, #view-admin h1, #view-admin h2, #view-admin h3, #auth-card h2, #auth-card h3, header .font-serif { font-family: 'Bricolage Grotesque', 'Figtree', sans-serif !important; font-style: normal !important; letter-spacing: -0.02em; }
+.ayo-blob, .demo-orbit { display: none !important; }
+.shine-text { background: none !important; -webkit-text-fill-color: currentColor !important; color: inherit !important; animation: none !important; }
+.cta-glow { box-shadow: none !important; animation: none !important; }
+button.rounded-full, a.rounded-full { border-radius: 8px !important; }
+/* Accueil v2 */
+.v2-home { background: #F5F5F1; color: #1E2230; padding-bottom: 0; }
+.v2-wrap { max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.v2-hero { display: flex; flex-wrap: wrap; gap: 48px; padding-top: 56px; padding-bottom: 72px; align-items: flex-start; }
+.v2-hero-text { flex: 1 1 520px; min-width: 0; }
+.v2-hero-side { flex: 1 1 360px; min-width: 0; max-width: 440px; }
+.v2-home h1 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(34px, 5vw, 56px); line-height: 1.04; letter-spacing: -0.03em; margin: 0; }
+.v2-home h2 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
+.v2-home h3 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 19px; margin: 0 0 6px; }
+.v2-lead { font-size: 19px; line-height: 1.6; color: #3B4252; max-width: 600px; margin: 24px 0 0; }
+.v2-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.v2-btn { font: inherit; font-weight: 700; font-size: 16px; border-radius: 8px; padding: 14px 22px; cursor: pointer; border: 1.5px solid #1E2230; min-height: 48px; }
+.v2-btn-main { background: #B23A26; border-color: #B23A26; color: #fff; }
+.v2-btn-main:hover { background: #962F1E; border-color: #962F1E; }
+.v2-btn-ghost { background: transparent; color: #1E2230; }
+.v2-btn-ghost:hover { background: #E9EAE3; }
+.v2-small { margin: 16px 0 0; font-size: 15px; color: #4A5060; }
+.v2-link { font: inherit; background: none; border: 0; padding: 0; color: #1E2230; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+.v2-muted { color: #4A5060; font-size: 15px; margin: 0; }
+.v2-note { margin: 44px 0 0; background: #fff; border: 1px solid #D9DBD3; border-radius: 4px; padding: 22px 24px 18px 52px; position: relative; max-width: 620px; transform: rotate(-0.6deg); box-shadow: 0 1px 0 #D9DBD3, 0 14px 30px rgba(30,34,48,.08);
+  background-image: repeating-linear-gradient(#fff 0 35px, #E3E8F0 35px 36px); }
+.v2-note::before { content: ""; position: absolute; left: 34px; top: 0; bottom: 0; width: 2px; background: #EBB2A8; }
+.v2-note figcaption { font-weight: 700; font-size: 16px; line-height: 36px; }
+.v2-note figcaption span { font-weight: 400; color: #6B7183; }
+.v2-note ul { list-style: none; margin: 0; padding: 0; font-size: 15.5px; }
+.v2-note li { display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; line-height: 36px; }
+.v2-note li span:first-child { color: #6B7183; font-variant-numeric: tabular-nums; }
+.v2-note li b { font-variant-numeric: tabular-nums; }
+.v2-note li em { font-style: normal; font-size: 13px; font-weight: 700; color: #1F6B3A; }
+.v2-note li em.v2-due { color: #8A4B00; }
+@media (max-width: 640px) { .v2-note { padding-left: 20px; transform: none; } .v2-note::before { display: none; } .v2-note li { grid-template-columns: 1fr auto; line-height: 1.4; padding: 8px 0; border-bottom: 1px solid #E3E8F0; } .v2-note li span:first-child { grid-column: 1 / -1; font-size: 13px; } .v2-note { background-image: none; } }
+.v2-card { background: #fff; border: 1px solid #D9DBD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.v2-ok { margin: 0; font-weight: 700; color: #1F6B3A; font-size: 14px; }
+.v2-band { background: #1E2230; color: #F5F5F1; padding: 72px 0; }
+.v2-band h2 { color: #F5F5F1; }
+.v2-steps { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+.v2-steps li { border-top: 2px solid #F5F5F1; padding-top: 18px; }
+.v2-steps b { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-size: 32px; color: #E8B124; margin-bottom: 6px; }
+.v2-steps h3 { color: #F5F5F1; }
+.v2-steps p { margin: 0; color: #C8CDD8; font-size: 16px; line-height: 1.6; }
+.v2-services { padding-top: 80px; padding-bottom: 40px; }
+.v2-services-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+.v2-svc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); border-top: 1px solid #C9CCC2; }
+.v2-svc { font: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid #C9CCC2; padding: 18px 12px 18px 0; display: flex; gap: 14px; align-items: flex-start; cursor: pointer; color: #1E2230; }
+.v2-svc:hover { background: #ECEDE6; }
+.v2-svc svg { width: 22px; height: 22px; flex: none; margin-top: 2px; color: #B23A26; }
+.v2-svc strong { display: block; font-size: 17px; }
+.v2-svc span span { display: block; font-size: 15px; color: #4A5060; margin-top: 3px; line-height: 1.5; }
+.v2-trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; padding-top: 48px; padding-bottom: 72px; }
+.v2-trust p { margin: 0; color: #4A5060; font-size: 15.5px; line-height: 1.6; }
+.v2-end { border-top: 1px solid #C9CCC2; padding-top: 56px; padding-bottom: 80px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+.v2-card.hidden, .v2-home .hidden { display: none !important; }
+/* Back-office v2 : mêmes écrans, habillage plus calme */
+#view-admin { --dl-primary: #B23A26; --dl-dark: #1E2230; --dl-cream: #F5F5F1; background: #F5F5F1; }
+#view-admin .bo-wave, #view-admin .bo-corner { display: none !important; }
+#view-admin .bo-stamp { aspect-ratio: auto; min-height: 120px; border-radius: 10px; background: #fff !important; color: #1E2230 !important; border: 1px solid #D9DBD3; border-top: 4px solid var(--c); box-shadow: none !important; transform: none !important; align-items: flex-start; text-align: left; padding: 18px; }
+#view-admin .bo-stamp b, #view-admin .bo-svc h4, #view-admin .bo-group-num, #view-admin .bo-page-stamp b, #view-admin .bo-svc-stamp b, #view-admin .font-serif, #view-admin .bo-h2 { font-family: 'Bricolage Grotesque', sans-serif !important; font-style: normal !important; }
+#view-admin .bo-stamp span { max-width: none; }
+#view-admin .bo-group-num, #view-admin .bo-svc-stamp, #view-admin .bo-page-stamp { border-radius: 10px; transform: none !important; }
+#view-admin .bo-svc-disc { width: 96px; border-radius: 18px; }
+#view-admin .bo-svc:hover .bo-svc-disc, #view-admin .bo-svc:hover .bo-svc-disc svg { transform: none; }
+#view-admin .bo-svc-stamp { border-radius: 8px; min-width: 0; aspect-ratio: auto; padding: 4px 8px; right: calc(50% - 70px); }
+#view-admin .bo-svc h4 { font-size: 20px; }
+#view-admin .bo-page-stamp { border-radius: 12px; aspect-ratio: auto; padding: 14px; }
+.v2-home :focus-visible { outline: 3px solid #E8B124; outline-offset: 2px; }
+</style>'''
+s = s.replace("</head>", FONTS + "\n" + CSS + "\n</head>", 1)
+s = s.replace("<title>", "<title>AYO v2 – ", 1) if "<title>" in s else s
+
+open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(s)
+shutil.copy("/home/claude/site/boutique.html", os.path.join(OUT, "boutique.html"))
+print("ok", len(s))
