@@ -23,6 +23,10 @@ enabledMethods = function (region) {
 };
 function payReceipt(o, mode, msg) {
     const el = document.getElementById("tx-receipt-details"); if (!el || !o) return;
+    const head = document.getElementById("tx-receipt-head"), box = document.getElementById("tx-receipt-box");
+    const HEAD = { start: "Paiement en cours", cash: "✓ Commande enregistrée", error: "Paiement non démarré", payé: "✓ Paiement reçu", "en attente": "Paiement en attente", refusé: "Paiement refusé", annulé: "Paiement annulé" };
+    if (head && HEAD[mode]) head.textContent = HEAD[mode];
+    if (box) box.classList.toggle("is-bad", ["error", "refusé", "annulé"].includes(mode));
     const amount = o.amountFcfa ? convertFromFcfa(o.amountFcfa) + " " : "";
     el.textContent = {
         start: `${amount}à payer par Mobile Money ou carte. La page de paiement sécurisée FedaPay s'ouvre…`,

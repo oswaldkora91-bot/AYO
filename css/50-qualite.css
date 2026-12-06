@@ -28,3 +28,24 @@
   #ayo-sticky-cta button { width: 100%; min-height: 50px; border: 0; border-radius: 8px; background: #B23A26; color: #fff; font: 700 16px/1 "Figtree", system-ui, sans-serif; cursor: pointer; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) { #ayo-sticky-cta { transition: none; } }
+
+/* Reçu de paiement : refusé, annulé ou non démarré en rouge */
+#tx-receipt-box.is-bad { background: #FBE9E6 !important; border-color: rgba(163,38,27,.35) !important; }
+#tx-receipt-box.is-bad > div:first-child { color: #A3261B !important; }
+
+/* Téléphone : boutons assez grands pour le doigt (44 px recommandés) */
+@media (max-width: 767px) {
+  #cart-drawer button, #cart-step-btn-1, #cart-step-btn-2, #pay-reg-local, #pay-reg-intl { min-height: 42px; }
+  #cart-drawer .w-7.h-7 { width: 40px !important; height: 40px !important; }
+  .hdr-cart { min-height: 40px; }
+  #branch-selector { min-height: 40px; }
+  #bo-stocks-grid button, #bo-inv-list button, #bo-inv-pending button, #bo-orders-tbody button, #bo-orders-tbody select { min-height: 40px; min-width: 40px; }
+  .co-url, #co-links input { min-height: 40px; }
+  #view-customer button { min-height: 36px; }
+  .ed-add { min-height: 40px; }
+  .v2-link { min-height: 40px; display: inline-flex; align-items: center; }
+}
+
+/* Style « éditorial » : le bouton « Voir la carte » était noir sur fond noir */
+html[data-sstyle="editorial"] #view-client .dl-cta-card.-order .dl-btn.-light { background: #fff; color: #111; }
+@media (max-width: 767px) { #cart-drawer input, #cart-drawer select { min-height: 42px; } .ayo-legal a, .ayo-legal button, footer .in a, footer .in button { padding: 8px 0; } }

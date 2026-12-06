@@ -484,7 +484,7 @@ dl.kv dd{margin:0;word-break:break-word}
   sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; show("pReset"); } });
   sb.auth.getSession().then(({ data }) => {
     if (recovering) { show("pReset"); return; }
-    if (data.session) enter(data.session.user);
+    if (data.session && data.session.user) enter(data.session.user);
   });
 
   // ---------- Demandes d'accès (onglet Administrateurs) ----------
@@ -834,6 +834,17 @@ dl.kv dd{margin:0;word-break:break-word}
     f.classList.remove("loading");
   });
 })();
+</script>
+<script>
+// Messages d'erreur des formulaires en français, quelle que soit la langue du navigateur
+document.addEventListener("invalid", function (e) {
+  var el = e.target, v = el.validity, m = "";
+  if (v.valueMissing) m = el.type === "checkbox" ? "Cochez cette case pour continuer." : "Ce champ est obligatoire.";
+  else if (v.typeMismatch && el.type === "email") m = "Saisissez une adresse e-mail valide.";
+  else if (v.tooShort) m = "Au moins " + el.minLength + " caractères.";
+  else if (v.patternMismatch) m = el.title || "Le format n'est pas valide.";
+  if (m) { el.setCustomValidity(m); el.addEventListener("input", function () { el.setCustomValidity(""); }, { once: true }); }
+}, true);
 </script>
 </body>
 </html>

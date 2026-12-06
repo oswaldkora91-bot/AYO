@@ -101,6 +101,7 @@ const AYO_PHONE = "[\\+0-9 \\(\\)\\.\\-]{8,20}";
 function ayoEnhanceForms() {
     ayoSetAttrs("#su-name, #agenda-name, #contact-name, #checkout-client-name, #rev-author", { minlength: "2", maxlength: "80", autocomplete: "name" });
     ayoSetAttrs("#su-phone, #agenda-phone, #checkout-client-phone", { pattern: AYO_PHONE, title: "Un numéro de téléphone, par exemple +229 01 97 00 00 00", inputmode: "tel", autocomplete: "tel", maxlength: "20" });
+    ayoSetAttrs("#acc-phone", { pattern: AYO_PHONE, title: "Un numéro de téléphone, par exemple +229 01 97 00 00 00", inputmode: "tel", maxlength: "20" });
     ayoSetAttrs("#su-email, #auth-email", { maxlength: "120", autocomplete: "email" });
     ayoSetAttrs("#su-pass", { minlength: "8", autocomplete: "new-password", maxlength: "72" });
     ayoSetAttrs("#su-pass2", { minlength: "8", autocomplete: "new-password", maxlength: "72", placeholder: "Retapez le mot de passe" });
@@ -147,10 +148,38 @@ document.addEventListener("invalid", e => {
     if (m) { el.setCustomValidity(m); el.addEventListener("input", () => el.setCustomValidity(""), { once: true }); el.addEventListener("change", () => el.setCustomValidity(""), { once: true }); }
 }, true);
 
+/* ---------- Téléphones de la fiche entreprise (formulaire sans validation du navigateur) ---------- */
+if (typeof saveCompany === "function") {
+    const _saveCompany_q = saveCompany;
+    saveCompany = function (e) {
+        for (const id of ["co-phone", "co-wa"]) {
+            const el = document.getElementById(id);
+            const v = el ? el.value.trim() : "";
+            if (v && !new RegExp("^" + AYO_PHONE + "$", "v").test(v)) {
+                e && e.preventDefault && e.preventDefault();
+                showToast(id === "co-wa" ? "Le numéro WhatsApp n'est pas valide." : "Le numéro de téléphone n'est pas valide.", "info");
+                el.focus(); return;
+            }
+        }
+        return _saveCompany_q.apply(this, arguments);
+    };
+}
+
+/* ---------- Le bloc « Paiement en ligne » se met à jour quand on ouvre l'onglet ---------- */
+if (typeof switchBoTab === "function") {
+    const _switchBoTab_q = switchBoTab;
+    switchBoTab = function (tab) {
+        const r = _switchBoTab_q.apply(this, arguments);
+        if (tab === "payments" && typeof renderPayOnline === "function") { try { renderPayOnline(); } catch (e) {} }
+        return r;
+    };
+}
+
 /* ---------- Appel à l'action collant sur téléphone (accueil, visiteur non connecté) ---------- */
 function ayoStickyCta() {
+    if (typeof APP_MODE !== "undefined" && APP_MODE === "shop") return; // jamais dans la boutique d'un commerçant
     const home = document.getElementById("view-pro");
-    if (!home || document.getElementById("ayo-sticky-cta")) return;
+    if (!home || !document.body.contains(home) || document.getElementById("ayo-sticky-cta")) return;
     const bar = document.createElement("div");
     bar.id = "ayo-sticky-cta";
     bar.innerHTML = `<button type="button" onclick="startSignup()">Créer ma boutique gratuitement</button>`;

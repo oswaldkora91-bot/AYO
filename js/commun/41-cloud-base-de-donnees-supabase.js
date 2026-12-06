@@ -228,14 +228,21 @@ async function cloudAdminCheck() {
 }
 async function cloudPush() {
     if (!CLOUD.user || !CLOUD.ready) return;
+    // On ne sauvegarde que l'espace de l'entreprise connectée, jamais la démonstration
+    if (!appState.isAdminAuthenticated || !String(appState.activeWorkspace || "").startsWith("acc:")) return;
     const user = CLOUD.user;
+    // Photo de l'espace prise tout de suite : pendant l'attente réseau, une déconnexion
+    // remet la démonstration à l'écran et ne doit pas être envoyée à la place des vraies données
+    const snap = () => ({ base: { owner: user.id, name: appState.tenant?.name || "", state: pickWorkspace(appState), public_state: publicState() }, slug: CLOUD.slug || siteSlug() });
+    let { base, slug } = snap();
+    const ws = appState.activeWorkspace;
     await cloudAdminCheck();
-    const base = { owner: user.id, name: appState.tenant?.name || "", state: pickWorkspace(appState), public_state: publicState() };
-    let slug = CLOUD.slug || siteSlug();
+    if (CLOUD.user === user && appState.isAdminAuthenticated && appState.activeWorkspace === ws) ({ base, slug } = snap());
+    const baseSlug = slug;
     for (let attempt = 0; attempt < 3; attempt++) {
         const { data, error } = await CLOUD.sb.from("workspaces").upsert({ ...base, slug }, { onConflict: "owner" }).select("id, slug").single();
         if (!error && data) { CLOUD.wsId = data.id; CLOUD.slug = data.slug; return true; }
-        if (error.code === "23505" && /slug/.test(error.message + error.details)) { slug = `${siteSlug()}-${user.id.slice(0, 4 + attempt)}`; continue; }
+        if (error.code === "23505" && /slug/.test(error.message + error.details)) { slug = `${baseSlug}-${user.id.slice(0, 4 + attempt)}`; continue; }
         console.warn("Sauvegarde en ligne impossible", error);
         return false;
     }

@@ -304,7 +304,7 @@
                                         </div>
                                         <button type="button" id="podium-add-to-cart-btn" class="bg-darkChoc hover:bg-caramel text-vanilla font-extrabold px-7 py-4 rounded-full text-xs sm:text-sm shadow-lg transition-all flex items-center gap-2">
                                             <i data-lucide="shopping-bag" class="w-4 h-4 text-brass"></i>
-                                            <span>Ajouter au Panier</span>
+                                            <span>Ajouter au panier</span>
                                         </button>
                                     </div>
                                 </div>
@@ -597,7 +597,7 @@
             <div class="p-5 border-b border-beech/25 flex items-center justify-between sticky top-0 bg-vanilla z-10">
                 <div>
                     <h3 class="font-serif text-2xl font-bold text-darkChoc">Panier & Paiement</h3>
-                    <p class="text-[11px] text-cocoaSoft">Tunnel 2 Étapes • Local Bénin/UEMOA & Diaspora</p>
+                    <p class="text-[11px] text-cocoaSoft">Votre commande en 2 étapes</p>
                 </div>
                 <button type="button" aria-label="Fermer le panier" onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-white border border-beech/35 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -618,7 +618,7 @@
 
                 <!-- Step Indicator -->
                 <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-beech/30 text-[11px]">
-                    <button type="button" onclick="setCartStep(1)" id="cart-step-btn-1" class="py-1.5 rounded-lg font-extrabold bg-darkChoc text-brass">1. Panier & Upsell</button>
+                    <button type="button" onclick="setCartStep(1)" id="cart-step-btn-1" class="py-1.5 rounded-lg font-extrabold bg-darkChoc text-brass">1. Panier</button>
                     <button type="button" onclick="setCartStep(2)" id="cart-step-btn-2" class="py-1.5 rounded-lg font-bold text-darkChoc">2. Livraison & Paiement</button>
                 </div>
 
@@ -629,7 +629,7 @@
                     <!-- Smart Impulse Upsell Box -->
                     <div id="cart-upsell" class="bg-vanillaDark/80 p-3.5 rounded-2xl border border-brass/50 flex items-center justify-between gap-2">
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase text-caramel">Suggestion Atelier</span>
+                            <span class="text-[10px] font-extrabold uppercase text-caramel">Avec votre commande ?</span>
                             <p id="cart-upsell-name" class="text-xs font-bold text-darkChoc"></p>
                             <span class="text-[11px] text-cocoaSoft">Idéal pour accompagner votre commande</span>
                         </div>
@@ -662,7 +662,7 @@
                             <input type="date" id="checkout-date" value="2026-11-24" onchange="validateDeliverySlotQuota()" required class="w-full px-2.5 py-2 rounded-xl bg-vanilla border border-beech/35 text-xs font-bold">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-extrabold uppercase text-cocoaSoft mb-1">Créneau Quota *</label>
+                            <label class="block text-[10px] font-extrabold uppercase text-cocoaSoft mb-1">Créneau *</label>
                             <select id="checkout-slot" onchange="validateDeliverySlotQuota()" class="w-full px-2.5 py-2 rounded-xl bg-vanilla border border-beech/35 text-xs font-bold">
                                 <option value="09h-11h" data-rem="4">09h–11h (4/6 places)</option>
                                 <option value="12h-15h" data-rem="3">12h–15h (3/6 places)</option>
@@ -675,7 +675,7 @@
                     <div class="grid grid-cols-2 gap-2">
                         <label class="flex items-center gap-2 p-2.5 rounded-xl border border-beech/35 bg-vanilla text-xs font-bold cursor-pointer">
                             <input type="radio" name="fulfillment" value="pickup" checked onchange="recalculateTotals()">
-                            <span>Retrait Atelier (0)</span>
+                            <span>Retrait sur place</span>
                         </label>
                         <label class="flex items-center gap-2 p-2.5 rounded-xl border border-beech/35 bg-vanilla text-xs font-bold cursor-pointer">
                             <input type="radio" name="fulfillment" value="delivery" onchange="recalculateTotals()">
@@ -739,11 +739,11 @@
                 <!-- Transaction Receipt Box + WhatsApp Direct Tracking -->
                 <div id="tx-receipt-box" class="hidden bg-sageLight border border-sage/40 rounded-2xl p-4 text-xs space-y-2.5 animate-fade-up">
                     <div class="flex items-center justify-between font-extrabold text-sage">
-                        <span>✓ TRANSACTION VALIDÉE</span>
+                        <span id="tx-receipt-head">✓ Commande enregistrée</span>
                         <span id="tx-receipt-ref" class="font-mono">DS-2026-901</span>
                     </div>
                     <p id="tx-receipt-details" class="text-darkChoc font-semibold"></p>
-                    <p class="text-[11px] text-cocoaSoft">Recette BOM déduite automatiquement des stocks d'ingrédients.</p>
+                    <p class="text-[11px] text-cocoaSoft">La boutique vous confirme la commande sur WhatsApp.</p>
                     <button type="button" id="tx-invoice-btn" class="hidden w-full bg-white border border-sage/40 text-sage font-extrabold py-2.5 px-4 rounded-xl text-xs">Voir la facture</button>
                     <a id="tx-whatsapp-link" href="https://wa.me/2290197000000" target="_blank" rel="noopener" class="w-full bg-[#25D366] hover:opacity-95 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>

@@ -20,11 +20,11 @@ function renderDelice() {
     const t = appState.tenant || {};
     const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
     set("dl-overline", el => { el.textContent = t.city ? `À ${t.city}` : "Bienvenue"; });
-    set("dl-hero-img", el => { el.src = img(0); el.alt = nm(0); el.parentElement.style.display = items.length ? "" : "none"; });
-    set("dl-hero-img2", el => { el.src = img(1); el.alt = nm(1); el.parentElement.style.display = items.length > 1 ? "" : "none"; });
-    set("dl-hero-count", el => { el.textContent = items.length; el.parentElement.parentElement.style.display = items.length ? "" : "none"; });
-    set("dl-cta-img1", el => { el.src = img(2); el.parentElement.style.display = items.length ? "" : "none"; });
-    set("dl-cta-img2", el => { el.src = img(3); el.parentElement.style.display = items.length ? "" : "none"; });
+    set("dl-hero-img", el => { el.src = img(0); el.alt = nm(0); if (el.parentElement) el.parentElement.style.display = items.length ? "" : "none"; });
+    set("dl-hero-img2", el => { el.src = img(1); el.alt = nm(1); if (el.parentElement) el.parentElement.style.display = items.length > 1 ? "" : "none"; });
+    set("dl-hero-count", el => { el.textContent = items.length; { const pp = el.parentElement && el.parentElement.parentElement; if (pp) pp.style.display = items.length ? "" : "none"; } });
+    set("dl-cta-img1", el => { el.src = img(2); if (el.parentElement) el.parentElement.style.display = items.length ? "" : "none"; });
+    set("dl-cta-img2", el => { el.src = img(3); if (el.parentElement) el.parentElement.style.display = items.length ? "" : "none"; });
     ["dl-callout", "dl-specials", "dl-stamps"].forEach(id => set(id, el => { el.style.display = items.length ? "" : "none"; }));
     if (!items.length) return;
 
