@@ -34,7 +34,7 @@ function renderBoxPanel(popIndex = -1) {
     const slot = (k, compact) => {
         const p = PASTRIES.find(x => x.id === BOX.items[k]);
         return `<button type="button" class="box-slot ${compact ? "w-9 h-9" : "aspect-square"} ${p ? "is-full" : ""} ${k === popIndex ? "box-pop" : ""}" data-slot="${k}" ${p ? `onclick="boxRemove(${k})" aria-label="Retirer ${escapeHTML(p.name)}"` : 'tabindex="-1"'}>
-            ${p ? `<img src="${p.images[0]}" alt="">` : `<span>${k + 1}</span>`}
+            ${p ? `<img src="${p.images[0]}" alt="${escapeHTML(p.name)}">` : `<span>${k + 1}</span>`}
         </button>`;
     };
     const full = BOX.items.length >= BOX.size;

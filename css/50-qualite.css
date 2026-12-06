@@ -1,0 +1,30 @@
+/* AYO — QUALITÉ DU SITE : bandeau de consentement, pot de miel, appel à l'action, liens légaux */
+#ayo-consent { position: fixed; z-index: 90; left: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px)); background: #1E2230; color: #fff; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 24px 48px -16px rgba(0,0,0,.5); font: 15px/1.5 "Figtree", system-ui, sans-serif; }
+#ayo-consent h2 { font: 700 17px/1.3 "Bricolage Grotesque", "Figtree", sans-serif; margin: 0 0 6px; color: #fff; }
+#ayo-consent p { margin: 0 0 12px; color: rgba(255,255,255,.86); font-size: 14px; }
+#ayo-consent .ayo-consent-now { color: #F2C64B; font-weight: 600; }
+.ayo-consent-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ayo-consent-btns button { flex: 1 1 auto; min-height: 44px; border-radius: 8px; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ayo-consent-btns .-yes { background: #fff; color: #1E2230; border: 1px solid #fff; }
+.ayo-consent-btns .-no { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.55); }
+.ayo-consent-btns button:focus-visible, #ayo-consent a:focus-visible { outline: 2px solid #F2C64B; outline-offset: 2px; }
+#ayo-consent a { color: #fff; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { #ayo-consent { animation: ayoConsentIn .35s cubic-bezier(.2,.8,.2,1) both; } }
+@keyframes ayoConsentIn { from { opacity: 0; transform: translateY(12px); } }
+
+.ayo-hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+
+.ayo-terms { display: flex; gap: .55rem; align-items: flex-start; font-size: 13px; line-height: 1.45; color: inherit; margin: .2rem 0 .4rem; }
+.ayo-terms input { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; accent-color: #1E2230; }
+.ayo-terms a { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+
+.ayo-legal a, .ayo-legal button { color: inherit; text-decoration: underline; text-underline-offset: 3px; opacity: .9; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ayo-legal a:hover, .ayo-legal button:hover { opacity: 1; }
+
+#ayo-sticky-cta { display: none; }
+@media (max-width: 767px) {
+  #ayo-sticky-cta { display: block; position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(245,245,241,.96); border-top: 1px solid #DCDDD6; transform: translateY(110%); transition: transform .25s ease; }
+  #ayo-sticky-cta.is-on { transform: none; }
+  #ayo-sticky-cta button { width: 100%; min-height: 50px; border: 0; border-radius: 8px; background: #B23A26; color: #fff; font: 700 16px/1 "Figtree", system-ui, sans-serif; cursor: pointer; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) { #ayo-sticky-cta { transition: none; } }

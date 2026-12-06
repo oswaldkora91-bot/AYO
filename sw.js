@@ -1,14 +1,18 @@
 // AYO — mode hors connexion (service worker)
 // Garde une copie des fichiers du site sur le téléphone : l'application s'ouvre même sans réseau.
 // Les données (Supabase) ne sont jamais mises en cache : elles viennent toujours du réseau.
-const VERSION = "ayo-v2-1796377172";
+const VERSION = "ayo-v2-1796546205";
 const CDN_CACHE = "ayo-cdn-v1";
 const CORE = [
   "./",
   "index.html",
   "boutique.html",
+  "confidentialite.html",
+  "conditions.html",
+  "404.html",
   "manifest-entreprise.webmanifest",
   "manifest-boutique.webmanifest",
+  "css/00-tailwind.css",
   "css/00-base.css",
   "css/01-animations-du-site.css",
   "css/02-animations-partout.css",
@@ -27,8 +31,8 @@ const CORE = [
   "css/15-modele-delice-pour-la-boutique.css",
   "css/16-back-office-style-delice-ca.css",
   "css/17-back-office-menu-lateral.css",
+  "css/50-qualite.css",
   "js/config.js",
-  "js/tailwind-config.js",
   "js/boutique/01-separation-boutique-espace-entreprise.js",
   "js/boutique/19-retours-clients-reseaux-sociaux.js",
   "js/boutique/30-comptes-inscription-connexion-2fa-facultative.js",
@@ -74,6 +78,7 @@ const CORE = [
   "js/commun/41-cloud-base-de-donnees-supabase.js",
   "js/commun/42-boite-de-reception-en-ligne.js",
   "js/commun/44-application-android-pwa.js",
+  "js/commun/50-qualite-consentement-mesure.js",
   "js/espace-entreprise/01-separation-boutique-espace-entreprise.js",
   "js/espace-entreprise/19-retours-clients-reseaux-sociaux.js",
   "js/espace-entreprise/30-comptes-inscription-connexion-2fa-facultative.js",

@@ -1,0 +1,20 @@
+import { compile } from '/opt/npm-tools/node_modules/tailwindcss/dist/lib.mjs';
+import fs from 'fs'; import path from 'path';
+const root = '/home/claude/ayo';
+const files = ['index.html', 'boutique.html'];
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (p.endsWith('.js')) files.push(path.relative(root, p)); });
+walk(path.join(root, 'js'));
+const src = files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const base = '/opt/npm-tools/node_modules/tailwindcss/';
+const css = `@import "tailwindcss";
+@theme inline { --color-vanilla: rgb(var(--c-vanilla)); --color-vanillaDark: rgb(var(--c-vanillaDark)); --color-darkChoc: rgb(var(--c-darkChoc)); --color-cocoaSoft: rgb(var(--c-cocoaSoft)); --color-caramel: rgb(var(--c-caramel)); --color-brass: rgb(var(--c-brass)); --color-beech: rgb(var(--c-beech)); --color-sage: rgb(var(--c-sage)); --color-sageLight: rgb(var(--c-sageLight));
+ --font-sans:"Inter",system-ui,sans-serif; --font-serif:"Playfair Display",Georgia,serif; }`;
+const c = await compile(css, { base, loadStylesheet: async (id) => {
+  const map = { 'tailwindcss': 'index.css' };
+  const f = base + (map[id] || id.replace('tailwindcss/', ''));
+  return { path: f, base, content: fs.readFileSync(f.endsWith('.css') ? f : f + '.css', 'utf8') };
+}});
+const cands = new Set(src.split(/[\s"'`<>=${}]+/).filter(Boolean));
+const out = path.join(root, 'css', '00-tailwind.css');
+fs.writeFileSync(out, c.build([...cands]));
+console.log(files.length, 'fichiers lus ;', fs.statSync(out).size, 'octets');
