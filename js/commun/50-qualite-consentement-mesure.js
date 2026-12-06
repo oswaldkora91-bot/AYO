@@ -40,7 +40,6 @@ function ayoOpenConsent() {
         </div>
         <a href="confidentialite.html">Lire la politique de confidentialité</a>`;
     document.body.appendChild(box);
-    box.querySelector(".-yes").focus({ preventScroll: true });
 }
 
 /* ---------- Mesure d'audience (Supabase, sans cookie, seulement après accord) ---------- */
@@ -98,14 +97,14 @@ document.addEventListener("submit", e => {
 function ayoSetAttrs(sel, attrs) {
     document.querySelectorAll(sel).forEach(el => Object.entries(attrs).forEach(([k, v]) => { if (!el.hasAttribute(k)) el.setAttribute(k, v); }));
 }
-const AYO_PHONE = "[+0-9 ().\\-]{8,20}";
+const AYO_PHONE = "[\\+0-9 \\(\\)\\.\\-]{8,20}";
 function ayoEnhanceForms() {
     ayoSetAttrs("#su-name, #agenda-name, #contact-name, #checkout-client-name, #rev-author", { minlength: "2", maxlength: "80", autocomplete: "name" });
     ayoSetAttrs("#su-phone, #agenda-phone, #checkout-client-phone", { pattern: AYO_PHONE, title: "Un numéro de téléphone, par exemple +229 01 97 00 00 00", inputmode: "tel", autocomplete: "tel", maxlength: "20" });
     ayoSetAttrs("#su-email, #auth-email", { maxlength: "120", autocomplete: "email" });
     ayoSetAttrs("#su-pass", { minlength: "8", autocomplete: "new-password", maxlength: "72" });
     ayoSetAttrs("#su-pass2", { minlength: "8", autocomplete: "new-password", maxlength: "72", placeholder: "Retapez le mot de passe" });
-    ayoSetAttrs("#contact-email", { maxlength: "120", pattern: "([^\\s@]+@[^\\s@]+\\.[^\\s@]+|[+0-9 ().\\-]{8,20})", title: "Une adresse e-mail ou un numéro WhatsApp" });
+    ayoSetAttrs("#contact-email", { maxlength: "120", pattern: "([^\\s@]+@[^\\s@]+\\.[^\\s@]+|[\\+0-9 \\(\\)\\.\\-]{8,20})", title: "Une adresse e-mail ou un numéro WhatsApp" });
     ayoSetAttrs("#contact-msg", { minlength: "10", maxlength: "2000" });
     ayoSetAttrs("#rev-comment", { minlength: "5", maxlength: "500" });
     ayoSetAttrs("#rev-item", { maxlength: "80" });

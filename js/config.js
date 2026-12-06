@@ -1,3 +1,5 @@
+// Toujours en HTTPS (sauf en local)
+if (location.protocol === "http:" && !/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 // ============================================================
 // AYO — Réglages Supabase
 // Collez ici l'URL et la clé PUBLIQUE de votre projet Supabase
