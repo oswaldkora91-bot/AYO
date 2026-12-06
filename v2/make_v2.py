@@ -33,7 +33,7 @@ HOME = f'''<section id="view-pro" class="hidden v2-home">
       <h1>Vos clients commandent en ligne.<br>Vous recevez l'argent sur votre Mobile Money.</h1>
       <p class="v2-lead">AYO met votre restaurant, votre pâtisserie ou votre boutique en ligne en quelques minutes. Vous ajoutez vos produits, vous partagez votre lien, et chaque commande arrive chez vous, déjà payée ou à régler à la livraison.</p>
       <div class="v2-actions">
-        <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
+        <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique gratuitement</button>
         <button type="button" onclick="switchView('client')" class="v2-btn v2-btn-ghost">Voir une boutique d'exemple</button>
       </div>
       <p class="v2-small">Inscription gratuite. Vous voulez juste regarder ? <button type="button" onclick="demoLogin()" class="v2-link">Ouvrez le compte de démonstration</button>.</p>
@@ -94,7 +94,7 @@ HOME = f'''<section id="view-pro" class="hidden v2-home">
 
   <div class="v2-wrap v2-end v2-reveal">
     <h2>Ouvrez votre boutique aujourd'hui.</h2>
-    <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
+    <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique gratuitement</button>
   </div>
 </section>'''
 

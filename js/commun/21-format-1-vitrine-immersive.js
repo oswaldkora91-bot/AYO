@@ -15,7 +15,7 @@ function renderArcCarousel() {
     const sparks = Array.from({ length: 16 }, (_, k) => `<span style="--k:${k};--x:${(k * 37) % 100}%;--s:${4 + (k * 7) % 6}px;--t:${5 + (k * 3) % 5}s"></span>`).join("");
     layer.innerHTML = `
     <div id="arc-track" class="imm">
-        <div class="imm-bg">${items.map((p, i) => `<img data-i="${i}" src="${p.images[0]}" alt="" draggable="false">`).join("")}</div>
+        <div class="imm-bg">${items.map((p, i) => `<img data-i="${i}" src="${p.images[0]}" alt="${escapeHTML(p.name)}" draggable="false">`).join("")}</div>
         <div class="imm-vignette"></div>
         <div class="imm-texts">
             ${items.map((p, i) => `

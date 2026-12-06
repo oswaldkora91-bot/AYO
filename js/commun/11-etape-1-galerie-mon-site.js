@@ -31,7 +31,7 @@ function renderGallery() {
     document.getElementById("gal-site-name").textContent = appState.tenant.name;
     document.getElementById("gal-site-url").textContent = shopShareLink();
     const fut = _getById("gal-site-future");
-    if (fut) fut.textContent = `Adresse future : ${siteUrl()}`;
+    if (fut) fut.textContent = `Lien de votre boutique : ${siteUrl()}`;
     document.getElementById("gal-site-meta").textContent = `${appState.tenant.specialty} • ${appState.tenant.city}`;
     box.innerHTML = SITE_FORMATS.map(f => {
         const active = f.id === appState.activeFormat;

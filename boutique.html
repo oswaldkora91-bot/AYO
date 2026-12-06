@@ -3,30 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <title>Boutique en ligne : commandez et payez en Mobile Money | AYO</title>
+    <meta name="description" content="Consultez la carte, commandez en ligne et payez par Mobile Money, carte ou à la livraison. Confirmation de votre commande sur WhatsApp.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://oswaldkora91-bot.github.io/AYO/boutique.html">
     <link rel="manifest" href="manifest-boutique.webmanifest">
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/boutique-192.png">
     <link rel="apple-touch-icon" href="icons/boutique-apple-180.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="AYO crée le site web de votre commerce et vous donne les services pour le faire tourner : paiement Mobile Money, commandes, stock, facture normalisée, réseaux sociaux.">
-    <meta name="theme-color" content="#231712">
-    <meta property="og:title" content="AYO — votre site web et vos services, prêts en quelques minutes">
-    <meta property="og:description" content="Site, paiement Mobile Money, commandes, stock et facturation pour les commerces du Bénin et d'Afrique de l'Ouest.">
+    <meta name="theme-color" content="#1E2230">
     <meta property="og:type" content="website">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23231712'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='700' fill='%23F6D99A'%3EAYO%3C/text%3E%3C/svg%3E">
-    <title>Boutique en ligne</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="AYO">
+    <meta property="og:url" content="https://oswaldkora91-bot.github.io/AYO/boutique.html">
+    <meta property="og:title" content="Commandez en ligne et payez en Mobile Money">
+    <meta property="og:description" content="La carte, la commande en ligne et le paiement Mobile Money, carte ou à la livraison.">
+    <meta property="og:image" content="https://oswaldkora91-bot.github.io/AYO/icons/apercu-ayo.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AYO : vos clients commandent en ligne, vous êtes payé en Mobile Money.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Commandez en ligne et payez en Mobile Money">
+    <meta name="twitter:description" content="La carte, la commande en ligne et le paiement Mobile Money, carte ou à la livraison.">
+    <meta name="twitter:image" content="https://oswaldkora91-bot.github.io/AYO/icons/apercu-ayo.jpg">
+    <link rel="stylesheet" href="css/00-tailwind.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- QR code (factures normalisées) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600&family=Gilda+Display&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=DM+Sans:wght@400;500;700&family=Nunito+Sans:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
-    <script src="js/tailwind-config.js"></script>
     <link rel="stylesheet" href="css/00-base.css">
     <link rel="stylesheet" href="css/01-animations-du-site.css">
     <link rel="stylesheet" href="css/02-animations-partout.css">
@@ -45,6 +58,7 @@
     <link rel="stylesheet" href="css/15-modele-delice-pour-la-boutique.css">
     <link rel="stylesheet" href="css/16-back-office-style-delice-ca.css">
     <link rel="stylesheet" href="css/17-back-office-menu-lateral.css">
+    <link rel="stylesheet" href="css/50-qualite.css">
 </head>
 <body class="bg-vanilla text-darkChoc antialiased selection:bg-brass selection:text-darkChoc">
 
@@ -290,7 +304,7 @@
                                         </div>
                                         <button type="button" id="podium-add-to-cart-btn" class="bg-darkChoc hover:bg-caramel text-vanilla font-extrabold px-7 py-4 rounded-full text-xs sm:text-sm shadow-lg transition-all flex items-center gap-2">
                                             <i data-lucide="shopping-bag" class="w-4 h-4 text-brass"></i>
-                                            <span>Ajouter au Panier</span>
+                                            <span>Ajouter au panier</span>
                                         </button>
                                     </div>
                                 </div>
@@ -566,6 +580,11 @@
                     <button type="button" onclick="switchView('customer')" class="hover:text-brass">Mon compte & avis</button>
                     <a href="#contact-section" onclick="switchView('client')" class="hover:text-brass">Contact</a>
                 </div>
+                <nav class="ayo-legal w-full sm:w-auto flex flex-wrap gap-x-4 gap-y-1" aria-label="Informations légales">
+                    <a href="confidentialite.html">Confidentialité</a>
+                    <a href="conditions.html">Conditions générales</a>
+                    <button type="button" onclick="ayoOpenConsent()">Gérer les cookies</button>
+                </nav>
             </div>
         </footer>
     </div>
@@ -578,7 +597,7 @@
             <div class="p-5 border-b border-beech/25 flex items-center justify-between sticky top-0 bg-vanilla z-10">
                 <div>
                     <h3 class="font-serif text-2xl font-bold text-darkChoc">Panier & Paiement</h3>
-                    <p class="text-[11px] text-cocoaSoft">Tunnel 2 Étapes • Local Bénin/UEMOA & Diaspora</p>
+                    <p class="text-[11px] text-cocoaSoft">Votre commande en 2 étapes</p>
                 </div>
                 <button type="button" aria-label="Fermer le panier" onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-white border border-beech/35 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -599,7 +618,7 @@
 
                 <!-- Step Indicator -->
                 <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-beech/30 text-[11px]">
-                    <button type="button" onclick="setCartStep(1)" id="cart-step-btn-1" class="py-1.5 rounded-lg font-extrabold bg-darkChoc text-brass">1. Panier & Upsell</button>
+                    <button type="button" onclick="setCartStep(1)" id="cart-step-btn-1" class="py-1.5 rounded-lg font-extrabold bg-darkChoc text-brass">1. Panier</button>
                     <button type="button" onclick="setCartStep(2)" id="cart-step-btn-2" class="py-1.5 rounded-lg font-bold text-darkChoc">2. Livraison & Paiement</button>
                 </div>
 
@@ -610,7 +629,7 @@
                     <!-- Smart Impulse Upsell Box -->
                     <div id="cart-upsell" class="bg-vanillaDark/80 p-3.5 rounded-2xl border border-brass/50 flex items-center justify-between gap-2">
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase text-caramel">Suggestion Atelier</span>
+                            <span class="text-[10px] font-extrabold uppercase text-caramel">Avec votre commande ?</span>
                             <p id="cart-upsell-name" class="text-xs font-bold text-darkChoc"></p>
                             <span class="text-[11px] text-cocoaSoft">Idéal pour accompagner votre commande</span>
                         </div>
@@ -643,7 +662,7 @@
                             <input type="date" id="checkout-date" value="2026-11-24" onchange="validateDeliverySlotQuota()" required class="w-full px-2.5 py-2 rounded-xl bg-vanilla border border-beech/35 text-xs font-bold">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-extrabold uppercase text-cocoaSoft mb-1">Créneau Quota *</label>
+                            <label class="block text-[10px] font-extrabold uppercase text-cocoaSoft mb-1">Créneau *</label>
                             <select id="checkout-slot" onchange="validateDeliverySlotQuota()" class="w-full px-2.5 py-2 rounded-xl bg-vanilla border border-beech/35 text-xs font-bold">
                                 <option value="09h-11h" data-rem="4">09h–11h (4/6 places)</option>
                                 <option value="12h-15h" data-rem="3">12h–15h (3/6 places)</option>
@@ -656,7 +675,7 @@
                     <div class="grid grid-cols-2 gap-2">
                         <label class="flex items-center gap-2 p-2.5 rounded-xl border border-beech/35 bg-vanilla text-xs font-bold cursor-pointer">
                             <input type="radio" name="fulfillment" value="pickup" checked onchange="recalculateTotals()">
-                            <span>Retrait Atelier (0)</span>
+                            <span>Retrait sur place</span>
                         </label>
                         <label class="flex items-center gap-2 p-2.5 rounded-xl border border-beech/35 bg-vanilla text-xs font-bold cursor-pointer">
                             <input type="radio" name="fulfillment" value="delivery" onchange="recalculateTotals()">
@@ -720,11 +739,11 @@
                 <!-- Transaction Receipt Box + WhatsApp Direct Tracking -->
                 <div id="tx-receipt-box" class="hidden bg-sageLight border border-sage/40 rounded-2xl p-4 text-xs space-y-2.5 animate-fade-up">
                     <div class="flex items-center justify-between font-extrabold text-sage">
-                        <span>✓ TRANSACTION VALIDÉE</span>
+                        <span id="tx-receipt-head">✓ Commande enregistrée</span>
                         <span id="tx-receipt-ref" class="font-mono">DS-2026-901</span>
                     </div>
                     <p id="tx-receipt-details" class="text-darkChoc font-semibold"></p>
-                    <p class="text-[11px] text-cocoaSoft">Recette BOM déduite automatiquement des stocks d'ingrédients.</p>
+                    <p class="text-[11px] text-cocoaSoft">La boutique vous confirme la commande sur WhatsApp.</p>
                     <button type="button" id="tx-invoice-btn" class="hidden w-full bg-white border border-sage/40 text-sage font-extrabold py-2.5 px-4 rounded-xl text-xs">Voir la facture</button>
                     <a id="tx-whatsapp-link" href="https://wa.me/2290197000000" target="_blank" rel="noopener" class="w-full bg-[#25D366] hover:opacity-95 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -921,7 +940,7 @@
                     <span class="aas-mark">AYO</span>
                     <h2 id="ayo-auth-head" class="aas-head">Votre site et vos services, prêts en quelques minutes.</h2>
                     <ul class="aas-points">
-                        <li>Un site à votre nom, avec votre adresse ayo.io</li>
+                        <li>Un site à votre nom, avec son lien à partager</li>
                         <li>Paiement Mobile Money, commandes et stock</li>
                         <li>Factures et publications sur les réseaux</li>
                     </ul>
@@ -962,7 +981,7 @@
     <script src="js/commun/16-paiements-en-ligne.js"></script>
     <script src="js/commun/17-notifications-client.js"></script>
     <script src="js/commun/18-publicite-reseaux-sociaux.js"></script>
-    <script src="js/boutique/19-retours-clients-reseaux-sociaux.js"></script>
+    <script src="js/commun/19-retours-clients-reseaux-sociaux.js"></script>
     <script src="js/commun/20-carrousel.js"></script>
     <script src="js/commun/21-format-1-vitrine-immersive.js"></script>
     <script src="js/commun/22-brand-view-navigation.js"></script>
@@ -973,9 +992,9 @@
     <script src="js/commun/27-format-4-coffret-a-composer-on.js"></script>
     <script src="js/commun/28-create-tenant-modal.js"></script>
     <script src="js/commun/29-auth-modal-2fa-live-sha-256.js"></script>
-    <script src="js/boutique/30-comptes-inscription-connexion-2fa-facultative.js"></script>
+    <script src="js/commun/30-comptes-inscription-connexion-2fa-facultative.js"></script>
     <script src="js/commun/31-cart-2-step-hybrid-checkout.js"></script>
-    <script src="js/boutique/32-agenda-reviews-contact-tickets.js"></script>
+    <script src="js/commun/32-agenda-reviews-contact-tickets.js"></script>
     <script src="js/commun/33-customer-account-enterprise-back-office.js"></script>
     <script src="js/commun/34-animations-apparition-au-defilement-carrousel-au.js"></script>
     <script src="js/commun/35-services-generes-un-service-par-ecran.js"></script>
@@ -986,8 +1005,11 @@
     <script src="js/commun/40-modele-delice-remplissage-et-mouvements-de.js"></script>
     <script src="js/commun/41-cloud-base-de-donnees-supabase.js"></script>
     <script src="js/commun/42-boite-de-reception-en-ligne.js"></script>
-    <script src="js/boutique/43-paiement-en-ligne-reel-fedapay.js"></script>
+    <script src="js/commun/43-paiement-en-ligne-reel-fedapay.js"></script>
+    <script src="js/boutique/43b-demarrage-boutique.js"></script>
     <script src="js/commun/44-application-android-pwa.js"></script>
+    <script src="js/commun/50-qualite-consentement-mesure.js"></script>
+    <script src="js/commun/51-photos-en-ligne.js"></script>
 <style id="ayo-logo-css">
 .ayo-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #bo-avatar.has-logo, #brand-initials-box.has-logo { background: #fff !important; padding: 3px; overflow: hidden; }
@@ -1007,7 +1029,7 @@
 </style>
 <script id="ayo-logo-js">
 /* Logo de l'entreprise : envoyé dans « Votre entreprise », affiché dans l'espace et sur la boutique */
-function ayoLogo() { return (appState.company && typeof appState.company.logo === "string" && appState.company.logo.startsWith("data:image/")) ? appState.company.logo : ""; }
+function ayoLogo() { const l = appState.company && typeof appState.company.logo === "string" ? appState.company.logo : ""; return (l.startsWith("data:image/") || /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/photos\//.test(l)) ? l : ""; }
 function ayoApplyLogo() {
     const logo = ayoLogo();
     ["bo-avatar", "brand-initials-box"].forEach(id => {
@@ -1027,13 +1049,14 @@ function ayoReadLogo(file) {
     const reader = new FileReader();
     reader.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
             const max = 256, r = Math.min(1, max / Math.max(img.width || max, img.height || max));
             const c = document.createElement("canvas");
             c.width = Math.max(1, Math.round((img.width || max) * r)); c.height = Math.max(1, Math.round((img.height || max) * r));
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             let data = c.toDataURL("image/png");
             if (data.length > 180000) data = c.toDataURL("image/webp", .9);
+            if (typeof ayoUploadDataUrl === "function") data = await ayoUploadDataUrl(data, "logo");
             ensureCompany().logo = data;
             afterCompanyChange("Logo enregistré. Il apparaît sur votre boutique.");
             ayoApplyLogo();

@@ -1,5 +1,5 @@
 // AYO — PAIEMENT EN LIGNE RÉEL (FedaPay)
-// Version de la boutique client (boutique.html)
+// Commun à la boutique (boutique.html) et à l'espace entreprise (index.html)
 // ==================== PAIEMENT EN LIGNE RÉEL (FedaPay) ====================
 // L'argent va directement sur le compte FedaPay du commerçant. Sa clé secrète est gardée côté serveur
 // (fonction « paiement » de Supabase) : le navigateur ne la voit jamais.
@@ -23,6 +23,10 @@ enabledMethods = function (region) {
 };
 function payReceipt(o, mode, msg) {
     const el = document.getElementById("tx-receipt-details"); if (!el || !o) return;
+    const head = document.getElementById("tx-receipt-head"), box = document.getElementById("tx-receipt-box");
+    const HEAD = { start: "Paiement en cours", cash: "✓ Commande enregistrée", error: "Paiement non démarré", payé: "✓ Paiement reçu", "en attente": "Paiement en attente", refusé: "Paiement refusé", annulé: "Paiement annulé" };
+    if (head && HEAD[mode]) head.textContent = HEAD[mode];
+    if (box) box.classList.toggle("is-bad", ["error", "refusé", "annulé"].includes(mode));
     const amount = o.amountFcfa ? convertFromFcfa(o.amountFcfa) + " " : "";
     el.textContent = {
         start: `${amount}à payer par Mobile Money ou carte. La page de paiement sécurisée FedaPay s'ouvre…`,
@@ -290,37 +294,3 @@ function accountForWorkspace(id) {
     if (!id || id === "demo") return DEMO_ACCOUNTS[0];
     return allAccounts().find(a => `acc:${a.email}` === id) || null;
 }
-
-// ---------- Démarrage de la boutique client ----------
-function bootShop() {
-    const slug = decodeURIComponent(location.hash.replace(/^#/, "").replace(/^boutique-/, "")) || new URLSearchParams(location.search).get("shop") || "";
-    let wsId = findWorkspaceIdBySlug(slug);
-    const notFound = () => setTimeout(() => showToast("Boutique introuvable : voici la boutique de démonstration.", "info"), 400);
-    if (slug && cloudOn()) {
-        cloudLoadShop(slug).then(ok => {
-            if (ok) { renderAll(); switchView(document.getElementById("view-customer") && !document.getElementById("view-customer").classList.contains("hidden") ? "customer" : "client"); }
-            else if (!wsId) notFound();
-        });
-    } else if (slug && !wsId) notFound();
-    switchWorkspace(wsId || "demo");
-    appState.isAdminAuthenticated = false;
-    saveAppState();
-    renderAll();
-    const view = ssGet("ayo_shop_view"); ssSet("ayo_shop_view", null);
-    switchView(view === "customer" ? "customer" : "client");
-    document.getElementById("preview-bar").classList.toggle("hidden", ssGet("ayo_preview") !== "1");
-    const camp = ssGet("ayo_campaign"); ssSet("ayo_campaign", null);
-    if (camp) setTimeout(() => triggerSocialDeepLink(camp), 300);
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-    syncStickyOffsets();
-    initOtpBoxes();
-    initAdminSessionGuard();
-    initWheelGestures();
-    bootShop();
-    initReveal();
-    initStaggers();
-    initCarouselAutoplay();
-    initMotion3();
-});

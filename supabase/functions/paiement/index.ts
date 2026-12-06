@@ -43,6 +43,59 @@ const STATUS: Record<string, string> = {
   pending: "en attente",
 };
 
+// ---------- Prix recalculé par le serveur ----------
+// Le montant envoyé par le navigateur n'est jamais cru sur parole : on recalcule le total
+// à partir de la carte publiée par la boutique (prix, tailles, promo active, frais de livraison).
+const BUILTIN_PRICES: Record<string, number[]> = {"1":[3500,12000,17500,22000],"2":[3000,10500,15000,19500],"3":[3800,13500,19000,24500],"4":[1800,6500,9500,12000],"5":[6000,11500,16500,21500],"6":[3200,11000,16000,20500]};
+const DELIVERY_FEES = [0, 1000, 1200, 1500, 2000, 3500];
+const FREE_SHIPPING = 35000;
+const r100 = (v: number) => Math.round(v / 100) * 100;
+const sizesFromPrice = (p: number) => [r100(p), r100(p * 3.4), r100(p * 4.9), r100(p * 6.3)];
+
+async function expectedTotal(wsId: string, payload: any): Promise<{ total?: number; min?: number; exact?: boolean; error?: string }> {
+  const { data: w } = await db.from("workspaces").select("public_state").eq("id", wsId).maybeSingle();
+  const pub = (w && w.public_state) || {};
+  const catalog = (pub.catalog && typeof pub.catalog === "object") ? pub.catalog : {};
+  const prices: Record<string, number[]> = {};
+  if (pub.builtinCatalog !== false) for (const [id, arr] of Object.entries(BUILTIN_PRICES)) prices[id] = arr.slice();
+  for (const c of (Array.isArray(pub.customProducts) ? pub.customProducts : [])) {
+    const price = Number(c && c.price) || 0;
+    if (c && c.id != null && price > 0) prices[String(c.id)] = sizesFromPrice(price);
+  }
+  for (const [id, o] of Object.entries(catalog as Record<string, any>)) {
+    if (prices[id] && o && Array.isArray(o.prices)) prices[id] = prices[id].map((p, i) => Number(o.prices[i]) > 0 ? Number(o.prices[i]) : p);
+  }
+  const lines = Array.isArray(payload && payload.lines) ? payload.lines : [];
+  if (!lines.length || lines.length > 60) return { error: "le détail de la commande est illisible : rechargez la boutique et recommencez" };
+  let sub = 0, exact = true;
+  for (const l of lines) {
+    const id = String(l && l.pastryId);
+    const list = prices[id];
+    if (!list) return { error: "un produit de la commande n'est plus en vente : rechargez la boutique" };
+    if (catalog[id] && catalog[id].available === false) return { error: "un produit de la commande est en rupture : rechargez la boutique" };
+    const q = Math.floor(Number(l.qty));
+    if (!(q >= 1 && q <= 100)) return { error: "quantité invalide dans la commande" };
+    const si = Number.isInteger(l.size) && l.size >= 0 && l.size < list.length ? l.size : null;
+    if (si === null) exact = false;
+    const unit = si !== null ? list[si] : Math.min(...list.filter((x) => x > 0));
+    sub += unit * q;
+  }
+  const camps = (Array.isArray(pub.campaigns) ? pub.campaigns : []).filter((c: any) => c && c.active && c.promo);
+  const clamp = (v: any) => Math.min(50, Math.max(0, Number(v) || 0));
+  let pct = 0;
+  const code = String((payload && payload.promoCode) || "").trim().toUpperCase();
+  if (code) {
+    const camp = camps.find((c: any) => String(c.promo).toUpperCase() === code);
+    if (camp) pct = clamp(camp.pct);
+  }
+  // plus forte remise possible : sert de plancher pour les commandes de l'ancienne version du site
+  const maxPct = camps.reduce((m: number, c: any) => Math.max(m, clamp(c.pct)), 0);
+  const discount = Math.round(sub * pct / 100);
+  let ship = Math.round(Number(payload && payload.shipping) || 0);
+  if (!DELIVERY_FEES.includes(ship) || sub >= FREE_SHIPPING) ship = 0;
+  return { total: Math.max(0, sub - discount + ship), min: Math.max(0, sub - Math.round(sub * maxPct / 100)), exact };
+}
+
 async function shopAndKey(slug: string) {
   const { data: ws } = await db.from("workspaces").select("id, name, slug").eq("slug", String(slug || "").toLowerCase()).maybeSingle();
   if (!ws) return null;
@@ -66,7 +119,17 @@ Deno.serve(async (req) => {
       const { data: order } = await db.from("orders").select("id, payload, pay_status, pay_ref").eq("workspace_id", s.ws.id).eq("ref", ref).maybeSingle();
       if (!order) return fail("commande introuvable", 404);
       if (order.pay_status === "payé") return fail("cette commande est déjà payée", 409);
-      const amount = Math.round(Number(order.payload?.amountFcfa) || 0);
+      const asked = Math.round(Number(order.payload?.amountFcfa) || 0);
+      const exp = await expectedTotal(s.ws.id, order.payload);
+      if (exp.error) return fail(exp.error, 409);
+      // Prix exact connu : on facture le total du serveur, et on refuse un montant trafiqué.
+      // Ancienne version du site (taille non envoyée) : on refuse tout montant sous le minimum possible.
+      if (exp.exact ? Math.abs(asked - exp.total!) > 1 : asked + 1 < exp.min!) {
+        console.warn("Montant refusé", s.ws.slug, ref, "demandé", asked, "attendu", exp.total);
+        await db.from("orders").update({ pay_status: "refusé" }).eq("id", order.id);
+        return fail("le montant de la commande ne correspond pas aux prix de la boutique : rechargez la page et recommencez", 409);
+      }
+      const amount = exp.exact ? exp.total! : asked;
       if (amount < 100) return fail("montant trop faible pour un paiement en ligne");
 
       let back = String(p.return_url || "");

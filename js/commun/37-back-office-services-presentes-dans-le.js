@@ -36,7 +36,10 @@ function boFigure(key) {
         case "costs": return { v: document.getElementById("bo-kpi-margin")?.textContent || "—", l: "marge moyenne" };
         case "campaigns": return { v: String(n(appState.campaigns)), l: n(appState.campaigns) > 1 ? "publications" : "publication" };
         case "orders": return { v: String(todo), l: "à traiter" };
-        case "payments": { const k = [...LOCAL_PAYMENT_METHODS, ...INTL_PAYMENT_METHODS].filter(m => (appState.gateways || {})[m] !== false).length; return { v: String(k), l: k > 1 ? "moyens actifs" : "moyen actif" }; }
+        case "payments": {
+            // compte réel : seuls FedaPay (si la clé est active) et le paiement à la livraison existent vraiment
+            if (String(appState.activeWorkspace || "").startsWith("acc:")) { const k = 1 + (typeof CLOUD !== "undefined" && CLOUD.payStatus && CLOUD.payStatus.active ? 1 : 0); return { v: String(k), l: k > 1 ? "moyens actifs" : "moyen actif" }; }
+            const k = [...LOCAL_PAYMENT_METHODS, ...INTL_PAYMENT_METHODS].filter(m => (appState.gateways || {})[m] !== false).length; return { v: String(k), l: k > 1 ? "moyens actifs" : "moyen actif" }; }
         case "notifs": return { v: String(n(appState.notifications)), l: n(appState.notifications) > 1 ? "messages" : "message" };
         case "feedback": return { v: String(n(appState.reviews)), l: n(appState.reviews) > 1 ? "avis" : "avis" };
         case "tickets": return { v: String(n(appState.tickets)), l: n(appState.tickets) > 1 ? "demandes" : "demande" };

@@ -3,30 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <title>AYO : le site de votre commerce, payé en Mobile Money | Bénin</title>
+    <meta name="description" content="Créez en quelques minutes le site de votre restaurant, pâtisserie ou boutique au Bénin. Commandes en ligne, paiement Mobile Money et carte, stock et factures.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://oswaldkora91-bot.github.io/AYO/">
     <link rel="manifest" href="manifest-entreprise.webmanifest">
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/ayo-192.png">
     <link rel="apple-touch-icon" href="icons/ayo-apple-180.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="AYO crée le site web de votre commerce et vous donne les services pour le faire tourner : paiement Mobile Money, commandes, stock, facture normalisée, réseaux sociaux.">
-    <meta name="theme-color" content="#231712">
-    <meta property="og:title" content="AYO — votre site web et vos services, prêts en quelques minutes">
-    <meta property="og:description" content="Site, paiement Mobile Money, commandes, stock et facturation pour les commerces du Bénin et d'Afrique de l'Ouest.">
+    <meta name="theme-color" content="#1E2230">
     <meta property="og:type" content="website">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23231712'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='700' fill='%23F6D99A'%3EAYO%3C/text%3E%3C/svg%3E">
-    <title>AYO — Espace entreprise</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="AYO">
+    <meta property="og:url" content="https://oswaldkora91-bot.github.io/AYO/">
+    <meta property="og:title" content="AYO : vos clients commandent en ligne, vous êtes payé en Mobile Money">
+    <meta property="og:description" content="Le site de votre restaurant, pâtisserie ou boutique, prêt en quelques minutes. Commandes, paiement Mobile Money, stock et factures.">
+    <meta property="og:image" content="https://oswaldkora91-bot.github.io/AYO/icons/apercu-ayo.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AYO : vos clients commandent en ligne, vous êtes payé en Mobile Money.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AYO : vos clients commandent en ligne, vous êtes payé en Mobile Money">
+    <meta name="twitter:description" content="Le site de votre restaurant, pâtisserie ou boutique, prêt en quelques minutes. Commandes, paiement Mobile Money, stock et factures.">
+    <meta name="twitter:image" content="https://oswaldkora91-bot.github.io/AYO/icons/apercu-ayo.jpg">
+    <link rel="stylesheet" href="css/00-tailwind.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- QR code (factures normalisées) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600&family=Gilda+Display&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=DM+Sans:wght@400;500;700&family=Nunito+Sans:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
-    <script src="js/tailwind-config.js"></script>
     <link rel="stylesheet" href="css/00-base.css">
     <link rel="stylesheet" href="css/01-animations-du-site.css">
     <link rel="stylesheet" href="css/02-animations-partout.css">
@@ -45,6 +58,7 @@
     <link rel="stylesheet" href="css/15-modele-delice-pour-la-boutique.css">
     <link rel="stylesheet" href="css/16-back-office-style-delice-ca.css">
     <link rel="stylesheet" href="css/17-back-office-menu-lateral.css">
+    <link rel="stylesheet" href="css/50-qualite.css">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="ayo-v2">
 :root { --c-vanilla: 245 245 241; --c-vanillaDark: 233 234 227; --c-darkChoc: 30 34 48; --c-cocoaSoft: 74 80 96; --c-caramel: 178 58 38; --c-brass: 232 177 36; --c-beech: 160 166 178; --c-sage: 31 107 58; --c-sageLight: 226 238 229; }
@@ -322,7 +336,7 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
       <h1>Vos clients commandent en ligne.<br>Vous recevez l'argent sur votre Mobile Money.</h1>
       <p class="v2-lead">AYO met votre restaurant, votre pâtisserie ou votre boutique en ligne en quelques minutes. Vous ajoutez vos produits, vous partagez votre lien, et chaque commande arrive chez vous, déjà payée ou à régler à la livraison.</p>
       <div class="v2-actions">
-        <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
+        <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique gratuitement</button>
         <button type="button" onclick="switchView('client')" class="v2-btn v2-btn-ghost">Voir une boutique d'exemple</button>
       </div>
       <p class="v2-small">Inscription gratuite. Vous voulez juste regarder ? <button type="button" onclick="demoLogin()" class="v2-link">Ouvrez le compte de démonstration</button>.</p>
@@ -383,7 +397,7 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
 
   <div class="v2-wrap v2-end v2-reveal">
     <h2>Ouvrez votre boutique aujourd'hui.</h2>
-    <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique</button>
+    <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique gratuitement</button>
   </div>
 </section>
 
@@ -994,6 +1008,11 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
                     <button type="button" onclick="openProSpace()" class="hover:text-brass">Back-Office</button>
                     <button type="button" onclick="openShop()" class="text-brass font-bold hover:underline">Voir la boutique</button>
                 </div>
+                <nav class="ayo-legal w-full sm:w-auto flex flex-wrap gap-x-4 gap-y-1" aria-label="Informations légales">
+                    <a href="confidentialite.html">Confidentialité</a>
+                    <a href="conditions.html">Conditions générales</a>
+                    <button type="button" onclick="ayoOpenConsent()">Gérer les cookies</button>
+                </nav>
             </div>
         </footer>
     </div>
@@ -1222,7 +1241,7 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
                     <span class="aas-mark">AYO</span>
                     <h2 id="ayo-auth-head" class="aas-head">Votre site et vos services, prêts en quelques minutes.</h2>
                     <ul class="aas-points">
-                        <li>Un site à votre nom, avec votre adresse ayo.io</li>
+                        <li>Un site à votre nom, avec son lien à partager</li>
                         <li>Paiement Mobile Money, commandes et stock</li>
                         <li>Factures et publications sur les réseaux</li>
                     </ul>
@@ -1259,7 +1278,7 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
     <script src="js/commun/16-paiements-en-ligne.js"></script>
     <script src="js/commun/17-notifications-client.js"></script>
     <script src="js/commun/18-publicite-reseaux-sociaux.js"></script>
-    <script src="js/espace-entreprise/19-retours-clients-reseaux-sociaux.js"></script>
+    <script src="js/commun/19-retours-clients-reseaux-sociaux.js"></script>
     <script src="js/commun/20-carrousel.js"></script>
     <script src="js/commun/21-format-1-vitrine-immersive.js"></script>
     <script src="js/commun/22-brand-view-navigation.js"></script>
@@ -1270,9 +1289,9 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
     <script src="js/commun/27-format-4-coffret-a-composer-on.js"></script>
     <script src="js/commun/28-create-tenant-modal.js"></script>
     <script src="js/commun/29-auth-modal-2fa-live-sha-256.js"></script>
-    <script src="js/espace-entreprise/30-comptes-inscription-connexion-2fa-facultative.js"></script>
+    <script src="js/commun/30-comptes-inscription-connexion-2fa-facultative.js"></script>
     <script src="js/commun/31-cart-2-step-hybrid-checkout.js"></script>
-    <script src="js/espace-entreprise/32-agenda-reviews-contact-tickets.js"></script>
+    <script src="js/commun/32-agenda-reviews-contact-tickets.js"></script>
     <script src="js/commun/33-customer-account-enterprise-back-office.js"></script>
     <script src="js/commun/34-animations-apparition-au-defilement-carrousel-au.js"></script>
     <script src="js/commun/35-services-generes-un-service-par-ecran.js"></script>
@@ -1283,8 +1302,11 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
     <script src="js/commun/40-modele-delice-remplissage-et-mouvements-de.js"></script>
     <script src="js/commun/41-cloud-base-de-donnees-supabase.js"></script>
     <script src="js/commun/42-boite-de-reception-en-ligne.js"></script>
-    <script src="js/espace-entreprise/43-paiement-en-ligne-reel-fedapay.js"></script>
+    <script src="js/commun/43-paiement-en-ligne-reel-fedapay.js"></script>
+    <script src="js/espace-entreprise/43b-demarrage-espace-entreprise.js"></script>
     <script src="js/commun/44-application-android-pwa.js"></script>
+    <script src="js/commun/50-qualite-consentement-mesure.js"></script>
+    <script src="js/commun/51-photos-en-ligne.js"></script>
 <script>
 (function () {
   var els = document.querySelectorAll(".v2-reveal");
@@ -1312,7 +1334,7 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
 </style>
 <script id="ayo-logo-js">
 /* Logo de l'entreprise : envoyé dans « Votre entreprise », affiché dans l'espace et sur la boutique */
-function ayoLogo() { return (appState.company && typeof appState.company.logo === "string" && appState.company.logo.startsWith("data:image/")) ? appState.company.logo : ""; }
+function ayoLogo() { const l = appState.company && typeof appState.company.logo === "string" ? appState.company.logo : ""; return (l.startsWith("data:image/") || /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/photos\//.test(l)) ? l : ""; }
 function ayoApplyLogo() {
     const logo = ayoLogo();
     ["bo-avatar", "brand-initials-box"].forEach(id => {
@@ -1332,13 +1354,14 @@ function ayoReadLogo(file) {
     const reader = new FileReader();
     reader.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
             const max = 256, r = Math.min(1, max / Math.max(img.width || max, img.height || max));
             const c = document.createElement("canvas");
             c.width = Math.max(1, Math.round((img.width || max) * r)); c.height = Math.max(1, Math.round((img.height || max) * r));
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             let data = c.toDataURL("image/png");
             if (data.length > 180000) data = c.toDataURL("image/webp", .9);
+            if (typeof ayoUploadDataUrl === "function") data = await ayoUploadDataUrl(data, "logo");
             ensureCompany().logo = data;
             afterCompanyChange("Logo enregistré. Il apparaît sur votre boutique.");
             ayoApplyLogo();

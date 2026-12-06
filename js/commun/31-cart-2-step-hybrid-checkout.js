@@ -114,7 +114,9 @@ function validateDeliverySlotQuota() {
     const dateVal = document.getElementById("checkout-date").value;
     const rem = parseInt(slotEl.selectedOptions[0]?.dataset.rem || "4", 10);
     const alertEl = document.getElementById("slot-quota-alert");
-    alertEl.textContent = `Date ${dateVal} • Créneau ${slotEl.value} : ${rem} places labo disponibles.`;
+    let jour = dateVal;
+    try { jour = new Date(dateVal + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
+    alertEl.textContent = `${jour.charAt(0).toUpperCase() + jour.slice(1)}, ${slotEl.value} : encore ${rem} place${rem > 1 ? "s" : ""} sur ce créneau.`;
     alertEl.className = "text-[11px] text-sage font-semibold";
     return true;
 }
@@ -276,7 +278,9 @@ function submitCheckoutPayment(e) {
     const coWa = String(appState.company?.whatsapp || appState.company?.phone || "").replace(/\D/g, "");
     document.getElementById("tx-whatsapp-link").href = `https://wa.me/${coWa.length >= 8 ? coWa : "2290197000000"}?text=${waText}`;
     document.getElementById("tx-receipt-ref").textContent = ref;
-    document.getElementById("tx-receipt-details").textContent = `${convertFromFcfa(totalFcfa)} payé via ${method}.`;
+    document.getElementById("tx-receipt-details").textContent = `${convertFromFcfa(totalFcfa)}, ${/livraison|retrait/i.test(method) ? "à régler à la livraison ou au retrait" : "réglé par " + method}.`;
+    const rHead = document.getElementById("tx-receipt-head"); if (rHead) rHead.textContent = "✓ Commande enregistrée";
+    document.getElementById("tx-receipt-box").classList.remove("is-bad");
     const invBtn = document.getElementById("tx-invoice-btn");
     invBtn.classList.toggle("hidden", !autoInvoice);
     if (autoInvoice) { invBtn.textContent = `Voir la facture ${autoInvoice.id}`; invBtn.onclick = () => openInvoice(autoInvoice.id); }

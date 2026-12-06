@@ -25,13 +25,19 @@ function ensureCompany() {
 }
 // Accepte un lien complet, un domaine ou un nom de compte (@delices) et renvoie une adresse https
 function normalizeLink(type, raw) {
-    let v = String(raw || "").trim();
-    if (!v) return "";
-    if (/^https?:\/\//i.test(v)) return v;
+    const v = String(raw || "").trim();
+    if (!v || /[<>"'`]/.test(v)) return "";
     const t = LINK_TYPES[type] || LINK_TYPES.other;
-    if (type === "whatsapp") { const d = v.replace(/\D/g, ""); return d.length >= 8 ? t.base + d : ""; }
-    if (t.base && !/[./]/.test(v.replace(/^@/, ""))) return t.base + v.replace(/^@/, "");
-    if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(v)) return "https://" + v;
+    if (type === "whatsapp" && !/^https?:/i.test(v)) { const d = v.replace(/\D/g, ""); return d.length >= 8 && d.length <= 15 ? t.base + d : ""; }
+    if (/\s/.test(v)) return "";
+    if (/^https?:\/\//i.test(v)) {
+        try { const u = new URL(v); return /^https?:$/.test(u.protocol) && /\.[a-z]{2,}$/i.test(u.hostname) ? u.href : ""; } catch (e) { return ""; }
+    }
+    const handle = v.replace(/^@/, "");
+    // un nom de compte (« @maquis.qa », « maquis_qa ») : les points sont permis après un @
+    if (t.base && /^[A-Za-z0-9_][A-Za-z0-9._-]{1,59}$/.test(handle) && (v.startsWith("@") || !/\.[a-z]{2,}(\/|$)/i.test(handle))) return t.base + handle;
+    // une adresse sans https:// (« monsite.bj », « facebook.com/maquis »)
+    if (/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(v)) return "https://" + v;
     return "";
 }
 function linkHost(url) { try { const u = new URL(url); return (u.host + u.pathname).replace(/^www\./, "").replace(/\/$/, ""); } catch (e) { return url; } }

@@ -178,7 +178,7 @@ async function cloudAfterLogin(acc, isNew) {
     }
     if (!CLOUD.user) return; // compte uniquement sur l'appareil
     CLOUD.ready = false; CLOUD.adminRev = 0;
-    const { data: row, error } = await CLOUD.sb.from("workspaces").select("id, slug, state, admin_rev").eq("owner", CLOUD.user.id).maybeSingle();
+    const { data: row, error } = await CLOUD.sb.from("workspaces").select("id, slug, state, admin_rev, updated_at").eq("owner", CLOUD.user.id).maybeSingle();
     if (error) { showToast("Base de données injoignable : vos changements restent sur cet appareil.", "info"); return; }
     if (row) {
         CLOUD.wsId = row.id; CLOUD.slug = row.slug;
@@ -189,6 +189,8 @@ async function cloudAfterLogin(acc, isNew) {
             renderAll(); renderBackOfficeAll();
             if (typeof currentBoTab !== "undefined" && currentBoTab) switchBoTab(currentBoTab);
         }
+        CLOUD.syncedAt = row.updated_at || null;
+        CLOUD.base = syncSnapshot(pickWorkspace(appState));
     }
     CLOUD.ready = true;
     await cloudPush();
@@ -226,16 +228,50 @@ async function cloudAdminCheck() {
     showToast("L'équipe AYO a mis à jour vos informations à votre demande.", "success");
     return true;
 }
+// ---- Plusieurs appareils : chaque sauvegarde vérifie qu'un autre appareil n'a pas écrit entre-temps ----
+// CLOUD.base garde l'état (par rubrique) de la dernière synchronisation ; une rubrique modifiée ici
+// depuis ce moment l'emporte, les autres rubriques prennent la version la plus récente en ligne.
+function syncSnapshot(state) { const o = {}; Object.keys(state || {}).forEach(k => { o[k] = JSON.stringify(state[k] ?? null); }); return o; }
+async function syncMerge(base, user, ws) {
+    if (!CLOUD.wsId || !CLOUD.syncedAt || !CLOUD.base) return base;
+    const { data: remote, error } = await CLOUD.sb.from("workspaces").select("state, updated_at").eq("id", CLOUD.wsId).maybeSingle();
+    if (error || !remote || !remote.state || remote.updated_at === CLOUD.syncedAt) return base;
+    const local = base.state, merged = { ...remote.state };
+    const dirty = Object.keys(local).filter(k => JSON.stringify(local[k] ?? null) !== CLOUD.base[k]);
+    dirty.forEach(k => { merged[k] = local[k]; });
+    const stillHere = CLOUD.user === user && appState.isAdminAuthenticated && appState.activeWorkspace === ws;
+    if (stillHere) {
+        WS_KEYS.forEach(k => { if (!dirty.includes(k) && k in remote.state) appState[k] = JSON.parse(JSON.stringify(remote.state[k])); });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...appState, isAdminAuthenticated: false })); } catch (e) {}
+        try { renderAll(); renderBackOfficeAll(); if (typeof currentBoTab !== "undefined" && currentBoTab) switchBoTab(currentBoTab); } catch (e) {}
+        showToast("Des changements faits sur un autre appareil ont été récupérés.", "info");
+    }
+    const pub = {}; PUBLIC_KEYS.forEach(k => { pub[k] = k in merged ? merged[k] : base.public_state[k]; });
+    return { ...base, state: merged, public_state: pub, name: (merged.tenant && merged.tenant.name) || base.name };
+}
+
 async function cloudPush() {
     if (!CLOUD.user || !CLOUD.ready) return;
+    // On ne sauvegarde que l'espace de l'entreprise connectée, jamais la démonstration
+    if (!appState.isAdminAuthenticated || !String(appState.activeWorkspace || "").startsWith("acc:")) return;
     const user = CLOUD.user;
+    // Photo de l'espace prise tout de suite : pendant l'attente réseau, une déconnexion
+    // remet la démonstration à l'écran et ne doit pas être envoyée à la place des vraies données
+    const snap = () => ({ base: { owner: user.id, name: appState.tenant?.name || "", state: pickWorkspace(appState), public_state: publicState() }, slug: CLOUD.slug || siteSlug() });
+    let { base, slug } = snap();
+    const ws = appState.activeWorkspace;
     await cloudAdminCheck();
-    const base = { owner: user.id, name: appState.tenant?.name || "", state: pickWorkspace(appState), public_state: publicState() };
-    let slug = CLOUD.slug || siteSlug();
+    if (CLOUD.user === user && appState.isAdminAuthenticated && appState.activeWorkspace === ws) ({ base, slug } = snap());
+    base = await syncMerge(base, user, ws);
+    const baseSlug = slug;
     for (let attempt = 0; attempt < 3; attempt++) {
-        const { data, error } = await CLOUD.sb.from("workspaces").upsert({ ...base, slug }, { onConflict: "owner" }).select("id, slug").single();
-        if (!error && data) { CLOUD.wsId = data.id; CLOUD.slug = data.slug; return true; }
-        if (error.code === "23505" && /slug/.test(error.message + error.details)) { slug = `${siteSlug()}-${user.id.slice(0, 4 + attempt)}`; continue; }
+        const { data, error } = await CLOUD.sb.from("workspaces").upsert({ ...base, slug }, { onConflict: "owner" }).select("id, slug, updated_at").single();
+        if (!error && data) {
+            CLOUD.wsId = data.id; CLOUD.slug = data.slug;
+            if (CLOUD.user === user) { CLOUD.syncedAt = data.updated_at || null; CLOUD.base = syncSnapshot(base.state); }
+            return true;
+        }
+        if (error.code === "23505" && /slug/.test(error.message + error.details)) { slug = `${baseSlug}-${user.id.slice(0, 4 + attempt)}`; continue; }
         console.warn("Sauvegarde en ligne impossible", error);
         return false;
     }
@@ -281,7 +317,7 @@ logoutAdmin = function () {
     clearInterval(CLOUD.pollTimer); clearTimeout(CLOUD.saveTimer);
     if (CLOUD.user && CLOUD.ready) cloudPush();
     if (cloudOn()) CLOUD.sb.auth.signOut().catch(() => {});
-    CLOUD.user = null; CLOUD.wsId = null; CLOUD.slug = null; CLOUD.ready = false;
+    CLOUD.user = null; CLOUD.wsId = null; CLOUD.slug = null; CLOUD.ready = false; CLOUD.syncedAt = null; CLOUD.base = null;
     return _logoutAdmin();
 };
 
@@ -306,11 +342,13 @@ async function cloudLoadShop(slug) {
 const _submitCheckoutPayment = submitCheckoutPayment;
 submitCheckoutPayment = function (e) {
     const before = appState.orders[0]?.ref;
-    const lines = appState.cart.map(i => ({ pastryId: i.pastryId, qty: i.qty, ingredientIdx: i.ingredientIdx }));
+    // la taille choisie et le code promo permettent au serveur de recalculer le prix exact
+    const lines = appState.cart.map(i => ({ pastryId: i.pastryId, qty: i.qty, size: parseInt(String(i.key || "").split("-")[1], 10) || 0, ingredientIdx: i.ingredientIdx }));
+    const promoCode = appState.promoApplied ? String(appState.promoCode || "") : "";
     const r = _submitCheckoutPayment(e);
     const o = appState.orders[0];
     if (o && o.ref !== before && cloudOn() && CLOUD.shopSlug) {
-        const payload = { ref: o.ref, client: o.client, details: o.details, payment: o.payment, amountFcfa: o.amountFcfa, items: o.items, discount: o.discount, shipping: o.shipping, source: o.source, lines, createdAt: new Date().toISOString() };
+        const payload = { ref: o.ref, client: o.client, details: o.details, payment: o.payment, amountFcfa: o.amountFcfa, items: o.items, discount: o.discount, shipping: o.shipping, source: o.source, lines, promoCode, createdAt: new Date().toISOString() };
         const online = String(o.payment || "").startsWith(PAY_ONLINE);
         payReceipt(o, online ? "start" : "cash");
         CLOUD.sb.rpc("place_order", { p_slug: CLOUD.shopSlug, p_order: payload }).then(({ error }) => {

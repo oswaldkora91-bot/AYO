@@ -1,5 +1,5 @@
 // AYO — RETOURS CLIENTS & RÉSEAUX SOCIAUX
-// Version de la boutique client (boutique.html)
+// Commun à la boutique (boutique.html) et à l'espace entreprise (index.html)
 // ==================== RETOURS CLIENTS & RÉSEAUX SOCIAUX ====================
 const POSITIVE_WORDS = ["excellent", "parfait", "délicieux", "superbe", "top", "bon", "bonne", "frais", "ponctuel", "rapide", "magnifique", "merci", "adore", "incroyable", "fluide", "recommande", "tuerie", "équilibré", "croustillant", "pro", "à l'heure", "beau", "réussi"];
 const NEGATIVE_WORDS = ["retard", "cher", "sec", "sèche", "déçu", "déçue", "froid", "cassé", "écrasé", "écrasée", "attente", "trop sucré", "lent", "pas reçu", "problème", "dommage", "fondu", "oubli"];
@@ -126,6 +126,7 @@ function logoutAdmin() {
     appState.isAdminAuthenticated = false;
     appState.currentAccountEmail = null;
     adminLastActivity = 0;
+    ssSet("ayo_session", null);
     switchWorkspace("demo");
     saveAppState();
     renderAll();

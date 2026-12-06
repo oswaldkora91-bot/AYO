@@ -242,3 +242,18 @@ Les visiteurs ne peuvent qu'ajouter des données, par les fonctions `place_order
 ### Logo de l'entreprise et menu du Back-Office (v2)
 - Le logo s'envoie dans Back-Office > Votre entreprise. Il est réduit à 256 px et enregistré dans `company.logo` (donc public et synchronisé avec Supabase comme le reste de `company`).
 - Le code est dans `v2/v2parts/logo.html` (injecté dans `index.html` et `boutique.html`) et `v2/v2parts/bo-home.html` (accueil et menu latéral en 4 groupes).
+
+## Qualité du site (décembre 2026)
+- Pages : `confidentialite.html`, `conditions.html`, `404.html` (style `css/pages.css`, script `js/pages.js`).
+- `js/commun/50-qualite-consentement-mesure.js` + `css/50-qualite.css` : bandeau de consentement, mesure d'audience sans cookie (`track_view`, voir `supabase/audience.sql`), anti-spam (pot de miel, délai minimal, 5 envois par 10 min), validations en français, case « conditions » à l'inscription, bouton « Créer ma boutique gratuitement » collant sur téléphone, lien public de la boutique (`boutique.html?shop=…`).
+- Tailwind n'est plus chargé depuis son CDN : `css/00-tailwind.css` est compilé avec `node v2/tw-prod.mjs` (à relancer après avoir ajouté des classes Tailwind).
+- `sitemap.xml`, `robots.txt`, `favicon.ico`, `icons/favicon.svg`, `icons/apercu-ayo.jpg` (image d'aperçu 1200×630).
+- Sauvegarde des données : schéma `sauvegarde` dans Supabase (copies du 6 décembre 2026, non exposées à l'API).
+
+## Source unique du site (important)
+
+Ce dépôt est désormais la **seule source** du site. Les anciens scripts de génération (`make_repo.py`, dossier `src_full`) ne doivent plus être relancés : ils recréeraient les fichiers d'avant et effaceraient toutes les corrections (paiement vérifié, photos en ligne, synchronisation entre appareils, pages légales…). Modifiez directement les fichiers de ce dépôt.
+
+- Photos et logos : envoyés dans le stockage Supabase (`photos`, un dossier par commerçant). Les anciennes photos enregistrées dans le navigateur y sont déplacées automatiquement.
+- Plusieurs appareils : avant chaque envoi, les changements faits ailleurs sont récupérés et fusionnés.
+- Paiement : le montant est recalculé par la fonction `paiement` côté serveur ; un montant modifié dans le navigateur est refusé.

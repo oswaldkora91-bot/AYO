@@ -42,12 +42,15 @@ function rebuildCatalog() {
 }
 function emptyShopHtml(compact = false) {
     const cta = appState.isAdminAuthenticated
-        ? `<button type="button" onclick="goToProService('account')" class="mt-4 bg-darkChoc hover:bg-caramel text-white font-extrabold px-5 py-2.5 rounded-full text-xs">Ajouter mes créations</button>`
+        ? `<button type="button" onclick="goToProService('catalog')" class="mt-4 bg-darkChoc hover:bg-caramel text-white font-extrabold px-5 py-2.5 rounded-full text-xs">Ajouter mes produits</button>`
         : "";
     return `<div class="${compact ? "py-12" : "absolute inset-0"} flex flex-col items-center justify-center text-center p-6">
         <div class="w-14 h-14 rounded-2xl bg-white border border-beech/40 flex items-center justify-center text-2xl shadow-sm">🧁</div>
-        <h3 class="font-serif text-xl font-bold text-darkChoc mt-3">Votre vitrine est prête</h3>
-        <p class="text-xs text-cocoaSoft max-w-sm mt-1">Aucune création pour l'instant. Ajoutez vos produits et vos photos : ils apparaîtront ici.</p>
+        ${appState.isAdminAuthenticated || (typeof ssGet === "function" && ssGet("ayo_preview") === "1")
+            ? `<h3 class="font-serif text-xl font-bold text-darkChoc mt-3">Votre vitrine est prête</h3>
+        <p class="text-xs text-cocoaSoft max-w-sm mt-1">Aucun produit pour l'instant. Ajoutez vos produits et vos photos dans « Vos produits » : ils apparaîtront ici.</p>`
+            : `<h3 class="font-serif text-xl font-bold text-darkChoc mt-3">La carte arrive bientôt</h3>
+        <p class="text-xs text-cocoaSoft max-w-sm mt-1">${escapeHTML((appState.tenant && appState.tenant.name) || "La boutique")} prépare sa carte en ligne. Revenez un peu plus tard, ou contactez la boutique pour commander dès maintenant.</p>`}
         ${cta}
     </div>`;
 }

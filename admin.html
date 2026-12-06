@@ -4,11 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="theme-color" content="#231712">
 <title>AYO · Administration</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#fbf7f0;--bg2:#f1e7d6;--ink:#231712;--ink2:#3e2b22;--mute:#7a6658;--line:#e4d6c1;--car:#8c4a27;--brass:#d4a373;--sage:#2e6f40;--sageL:#e7f2ea;--red:#a3261b;--redL:#fbe9e6;--amb:#8a5a00;--ambL:#fdf1d8;--r:10px}
 *{box-sizing:border-box}
@@ -198,6 +201,7 @@ dl.kv dd{margin:0;word-break:break-word}
     <nav aria-label="Sections">
       <button data-view="companies" aria-current="page">Entreprises</button>
       <button data-view="journal">Journal des actions</button>
+      <button data-view="audience">Audience</button>
       <button data-view="deleted">Comptes supprimés</button>
       <button data-view="admins">Administrateurs</button>
     </nav>
@@ -230,6 +234,19 @@ dl.kv dd{margin:0;word-break:break-word}
       <div class="toolbar"><h2 style="font-size:22px;flex:1">Journal des actions</h2><button class="btn" id="exportJournal">Exporter (CSV)</button></div>
       <p class="count" style="margin:-.4rem 0 1rem">Chaque modification, suppression, export et changement de suivi fait depuis cette page est enregistré ici.</p>
       <div class="tablewrap"><table><thead><tr><th>Date</th><th>Action</th><th>Entreprise</th><th>Demande / motif</th><th class="hide-sm">Par</th></tr></thead><tbody id="journalRows"></tbody></table></div>
+    </section>
+
+    <section id="v-audience" class="hidden">
+      <div class="toolbar"><h2 style="font-size:22px;flex:1">Audience</h2>
+        <select id="audDays" aria-label="Période"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="90">90 derniers jours</option></select></div>
+      <p class="count" style="margin:-.4rem 0 1rem">Pages vues sur le site AYO et les boutiques. Comptées sans cookie ni adresse IP, et seulement pour les visiteurs qui ont accepté la mesure d'audience.</p>
+      <div class="stats" id="audStats"></div>
+      <div id="audChart" class="tablewrap" style="padding:1rem 1rem .6rem;margin:1rem 0"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem">
+        <div class="tablewrap"><table><thead><tr><th>Page</th><th>Vues</th></tr></thead><tbody id="audPages"></tbody></table></div>
+        <div class="tablewrap"><table><thead><tr><th>Boutique</th><th>Vues</th></tr></thead><tbody id="audShops"></tbody></table></div>
+        <div class="tablewrap"><table><thead><tr><th>Provenance</th><th>Vues</th></tr></thead><tbody id="audSources"></tbody></table></div>
+      </div>
     </section>
 
     <section id="v-deleted" class="hidden">
@@ -467,7 +484,7 @@ dl.kv dd{margin:0;word-break:break-word}
   sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; show("pReset"); } });
   sb.auth.getSession().then(({ data }) => {
     if (recovering) { show("pReset"); return; }
-    if (data.session) enter(data.session.user);
+    if (data.session && data.session.user) enter(data.session.user);
   });
 
   // ---------- Demandes d'accès (onglet Administrateurs) ----------
@@ -494,9 +511,10 @@ dl.kv dd{margin:0;word-break:break-word}
   document.querySelectorAll("header.top nav button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("header.top nav button").forEach(x => x.removeAttribute("aria-current"));
     b.setAttribute("aria-current", "page");
-    ["companies", "journal", "deleted", "admins"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
+    ["companies", "journal", "audience", "deleted", "admins"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
     if (b.dataset.view === "journal") loadJournal();
     if (b.dataset.view === "deleted") loadDeleted();
+    if (b.dataset.view === "audience") loadAudience();
     if (b.dataset.view === "admins") { loadAdmins(); loadRequestsBadge(); }
     if (b.dataset.view === "companies") { loadOverview(); runSearch($("#q").value); }
   }));
@@ -724,6 +742,27 @@ dl.kv dd{margin:0;word-break:break-word}
   }
   $("#exportJournal").addEventListener("click", () => download(`ayo-journal-${new Date().toISOString().slice(0, 10)}.csv`, csv(journal, [[r => fmtD(r.created_at), "Date"], [r => ACTION[r.action] || r.action, "Action"], ["company", "Entreprise"], ["reason", "Demande / motif"], ["details", "Détails"], ["admin_email", "Par"]]), "text/csv;charset=utf-8"));
 
+  // ---------- Audience ----------
+  const PAGE_NAMES = { accueil: "Accueil AYO", espace: "Espace entreprise", boutique: "Boutiques", confidentialite: "Confidentialité", conditions: "Conditions générales", "404": "Page introuvable", admin: "Administration" };
+  const DEV_NAMES = { mobile: "Téléphone", tablette: "Tablette", ordinateur: "Ordinateur", inconnu: "Inconnu" };
+  async function loadAudience() {
+    const rows = (list, label) => list.length ? list.map(x => `<tr><td>${esc(label(x))}</td><td>${x.n}</td></tr>`).join("") : `<tr><td colspan="2" class="empty">Pas encore de visite</td></tr>`;
+    try {
+      const a = await rpc("admin_audience", { p_days: +$("#audDays").value }) || {};
+      const dev = (a.devices || []).sort((x, y) => y.n - x.n)[0];
+      $("#audStats").innerHTML = [["Pages vues", a.total || 0], ["Aujourd'hui", a.today || 0], ["Moyenne par jour", Math.round((a.total || 0) / (a.days || 30))], ["Appareil principal", dev ? DEV_NAMES[dev.device] || dev.device : "—"]]
+        .map(([k, v]) => `<div class="stat"><b>${esc(String(v))}</b><span>${k}</span></div>`).join("");
+      const days = []; const map = Object.fromEntries((a.per_day || []).map(x => [x.day, x.n]));
+      for (let i = (a.days || 30) - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push([d, map[d] || 0]); }
+      const max = Math.max(1, ...days.map(d => d[1]));
+      $("#audChart").innerHTML = `<div style="display:flex;align-items:flex-end;gap:2px;height:120px" role="img" aria-label="Pages vues par jour">${days.map(([d, n]) => `<div title="${d} : ${n} vue(s)" style="flex:1;background:${n ? "var(--ink,#1E2230)" : "var(--line,#E3E4DE)"};height:${Math.max(2, n / max * 100)}%;border-radius:2px 2px 0 0"></div>`).join("")}</div><p class="count" style="margin:.5rem 0 0">Pages vues par jour, du ${days[0][0].split("-").reverse().join("/")} au ${days[days.length - 1][0].split("-").reverse().join("/")}</p>`;
+      $("#audPages").innerHTML = rows(a.pages || [], x => PAGE_NAMES[x.page] || x.page);
+      $("#audShops").innerHTML = rows(a.shops || [], x => x.shop);
+      $("#audSources").innerHTML = rows(a.sources || [], x => x.host);
+    } catch (e) { $("#audStats").innerHTML = `<p class="empty">${esc(errText(e))}</p>`; }
+  }
+  $("#audDays").addEventListener("change", loadAudience);
+
   // ---------- Comptes supprimés ----------
   let deleted = [];
   async function loadDeleted() {
@@ -795,6 +834,17 @@ dl.kv dd{margin:0;word-break:break-word}
     f.classList.remove("loading");
   });
 })();
+</script>
+<script>
+// Messages d'erreur des formulaires en français, quelle que soit la langue du navigateur
+document.addEventListener("invalid", function (e) {
+  var el = e.target, v = el.validity, m = "";
+  if (v.valueMissing) m = el.type === "checkbox" ? "Cochez cette case pour continuer." : "Ce champ est obligatoire.";
+  else if (v.typeMismatch && el.type === "email") m = "Saisissez une adresse e-mail valide.";
+  else if (v.tooShort) m = "Au moins " + el.minLength + " caractères.";
+  else if (v.patternMismatch) m = el.title || "Le format n'est pas valide.";
+  if (m) { el.setCustomValidity(m); el.addEventListener("input", function () { el.setCustomValidity(""); }, { once: true }); }
+}, true);
 </script>
 </body>
 </html>
