@@ -249,3 +249,11 @@ Les visiteurs ne peuvent qu'ajouter des données, par les fonctions `place_order
 - Tailwind n'est plus chargé depuis son CDN : `css/00-tailwind.css` est compilé avec `node v2/tw-prod.mjs` (à relancer après avoir ajouté des classes Tailwind).
 - `sitemap.xml`, `robots.txt`, `favicon.ico`, `icons/favicon.svg`, `icons/apercu-ayo.jpg` (image d'aperçu 1200×630).
 - Sauvegarde des données : schéma `sauvegarde` dans Supabase (copies du 6 décembre 2026, non exposées à l'API).
+
+## Source unique du site (important)
+
+Ce dépôt est désormais la **seule source** du site. Les anciens scripts de génération (`make_repo.py`, dossier `src_full`) ne doivent plus être relancés : ils recréeraient les fichiers d'avant et effaceraient toutes les corrections (paiement vérifié, photos en ligne, synchronisation entre appareils, pages légales…). Modifiez directement les fichiers de ce dépôt.
+
+- Photos et logos : envoyés dans le stockage Supabase (`photos`, un dossier par commerçant). Les anciennes photos enregistrées dans le navigateur y sont déplacées automatiquement.
+- Plusieurs appareils : avant chaque envoi, les changements faits ailleurs sont récupérés et fusionnés.
+- Paiement : le montant est recalculé par la fonction `paiement` côté serveur ; un montant modifié dans le navigateur est refusé.

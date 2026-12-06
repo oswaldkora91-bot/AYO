@@ -31,11 +31,11 @@
     <meta name="twitter:description" content="La carte, la commande en ligne et le paiement Mobile Money, carte ou à la livraison.">
     <meta name="twitter:image" content="https://oswaldkora91-bot.github.io/AYO/icons/apercu-ayo.jpg">
     <link rel="stylesheet" href="css/00-tailwind.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <!-- QR code (factures normalisées) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -981,7 +981,7 @@
     <script src="js/commun/16-paiements-en-ligne.js"></script>
     <script src="js/commun/17-notifications-client.js"></script>
     <script src="js/commun/18-publicite-reseaux-sociaux.js"></script>
-    <script src="js/boutique/19-retours-clients-reseaux-sociaux.js"></script>
+    <script src="js/commun/19-retours-clients-reseaux-sociaux.js"></script>
     <script src="js/commun/20-carrousel.js"></script>
     <script src="js/commun/21-format-1-vitrine-immersive.js"></script>
     <script src="js/commun/22-brand-view-navigation.js"></script>
@@ -992,9 +992,9 @@
     <script src="js/commun/27-format-4-coffret-a-composer-on.js"></script>
     <script src="js/commun/28-create-tenant-modal.js"></script>
     <script src="js/commun/29-auth-modal-2fa-live-sha-256.js"></script>
-    <script src="js/boutique/30-comptes-inscription-connexion-2fa-facultative.js"></script>
+    <script src="js/commun/30-comptes-inscription-connexion-2fa-facultative.js"></script>
     <script src="js/commun/31-cart-2-step-hybrid-checkout.js"></script>
-    <script src="js/boutique/32-agenda-reviews-contact-tickets.js"></script>
+    <script src="js/commun/32-agenda-reviews-contact-tickets.js"></script>
     <script src="js/commun/33-customer-account-enterprise-back-office.js"></script>
     <script src="js/commun/34-animations-apparition-au-defilement-carrousel-au.js"></script>
     <script src="js/commun/35-services-generes-un-service-par-ecran.js"></script>
@@ -1005,9 +1005,11 @@
     <script src="js/commun/40-modele-delice-remplissage-et-mouvements-de.js"></script>
     <script src="js/commun/41-cloud-base-de-donnees-supabase.js"></script>
     <script src="js/commun/42-boite-de-reception-en-ligne.js"></script>
-    <script src="js/boutique/43-paiement-en-ligne-reel-fedapay.js"></script>
+    <script src="js/commun/43-paiement-en-ligne-reel-fedapay.js"></script>
+    <script src="js/boutique/43b-demarrage-boutique.js"></script>
     <script src="js/commun/44-application-android-pwa.js"></script>
     <script src="js/commun/50-qualite-consentement-mesure.js"></script>
+    <script src="js/commun/51-photos-en-ligne.js"></script>
 <style id="ayo-logo-css">
 .ayo-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #bo-avatar.has-logo, #brand-initials-box.has-logo { background: #fff !important; padding: 3px; overflow: hidden; }
@@ -1027,7 +1029,7 @@
 </style>
 <script id="ayo-logo-js">
 /* Logo de l'entreprise : envoyé dans « Votre entreprise », affiché dans l'espace et sur la boutique */
-function ayoLogo() { return (appState.company && typeof appState.company.logo === "string" && appState.company.logo.startsWith("data:image/")) ? appState.company.logo : ""; }
+function ayoLogo() { const l = appState.company && typeof appState.company.logo === "string" ? appState.company.logo : ""; return (l.startsWith("data:image/") || /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/photos\//.test(l)) ? l : ""; }
 function ayoApplyLogo() {
     const logo = ayoLogo();
     ["bo-avatar", "brand-initials-box"].forEach(id => {
@@ -1047,13 +1049,14 @@ function ayoReadLogo(file) {
     const reader = new FileReader();
     reader.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
             const max = 256, r = Math.min(1, max / Math.max(img.width || max, img.height || max));
             const c = document.createElement("canvas");
             c.width = Math.max(1, Math.round((img.width || max) * r)); c.height = Math.max(1, Math.round((img.height || max) * r));
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             let data = c.toDataURL("image/png");
             if (data.length > 180000) data = c.toDataURL("image/webp", .9);
+            if (typeof ayoUploadDataUrl === "function") data = await ayoUploadDataUrl(data, "logo");
             ensureCompany().logo = data;
             afterCompanyChange("Logo enregistré. Il apparaît sur votre boutique.");
             ayoApplyLogo();

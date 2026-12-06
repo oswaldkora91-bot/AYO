@@ -1,5 +1,5 @@
 // AYO — AGENDA, REVIEWS & CONTACT TICKETS
-// Version de l'espace entreprise (index.html)
+// Commun à la boutique (boutique.html) et à l'espace entreprise (index.html)
 // ==================== AGENDA, REVIEWS & CONTACT TICKETS ====================
 function renderAgendaCalendar() {
     const cells = document.getElementById("agenda-calendar-cells");
@@ -146,6 +146,6 @@ function submitContactTicket(e) {
 
     const banner = document.getElementById("last-ticket-banner");
     banner.classList.remove("hidden");
-    banner.textContent = `Ticket généré : ${ticketId} — Enregistré dans le Back-Office.`;
+    banner.textContent = APP_MODE === "shop" ? `Ticket ${ticketId} enregistré : nous revenons vers vous rapidement.` : `Ticket généré : ${ticketId} — Enregistré dans le Back-Office.`;
     showToast(`Ticket ${ticketId} créé avec succès.`, "success");
 }

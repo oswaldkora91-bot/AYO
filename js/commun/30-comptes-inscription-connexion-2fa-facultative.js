@@ -1,5 +1,5 @@
 // AYO — COMPTES : INSCRIPTION, CONNEXION, 2FA FACULTATIVE
-// Version de l'espace entreprise (index.html)
+// Commun à la boutique (boutique.html) et à l'espace entreprise (index.html)
 // ==================== COMPTES : INSCRIPTION, CONNEXION, 2FA FACULTATIVE ====================
 // Les mots de passe ne sont jamais stockés : seulement sel + empreinte SHA-256.
 const DEMO_ACCOUNTS = [
@@ -303,7 +303,7 @@ function completeLogin(acc, isNew = false, restored = false) {
         const target = pendingProService;
         pendingProService = null;
         goToProService(target || "home");
-        saveBizSession();
+        if (typeof saveBizSession === "function") saveBizSession();
         if (!restored) showToast(isNew ? `Bienvenue ${acc.name.split(" ")[0]} ! L'espace « ${acc.business.name} » est prêt.` : `Connecté : ${acc.business?.name || acc.name}.`, "success");
     } else {
         document.getElementById("topbar-auth-badge").textContent = acc.name;
@@ -394,7 +394,7 @@ function initOtpBoxes() {
 // Session entreprise : jamais conservée au rechargement, fermée après 30 min d'inactivité
 function initAdminSessionGuard() {
     ["click", "keydown", "touchstart", "mousemove"].forEach(ev =>
-        window.addEventListener(ev, () => { if (appState.isAdminAuthenticated) { adminLastActivity = Date.now(); if (ev !== "mousemove") saveBizSession(); } }, { passive: true }));
+        window.addEventListener(ev, () => { if (appState.isAdminAuthenticated) { adminLastActivity = Date.now(); if (ev !== "mousemove") if (typeof saveBizSession === "function") saveBizSession(); } }, { passive: true }));
     setInterval(() => {
         const badge = document.getElementById("bo-session-timer");
         if (!appState.isAdminAuthenticated) return;

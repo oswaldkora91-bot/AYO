@@ -170,9 +170,29 @@ if (typeof switchBoTab === "function") {
     const _switchBoTab_q = switchBoTab;
     switchBoTab = function (tab) {
         const r = _switchBoTab_q.apply(this, arguments);
-        if (tab === "payments" && typeof renderPayOnline === "function") { try { renderPayOnline(); } catch (e) {} }
+        if (tab === "payments" && typeof renderPayOnline === "function") { try { Promise.resolve(renderPayOnline()).then(ayoRenderRealGateways); } catch (e) {} }
         return r;
     };
+}
+
+/* ---------- Compte réel : n'afficher que les moyens de paiement vraiment branchés ---------- */
+function ayoRenderRealGateways() {
+    const box = document.getElementById("bo-pay-gateways");
+    if (!box || !String(appState.activeWorkspace || "").startsWith("acc:")) return;
+    const online = typeof CLOUD !== "undefined" && CLOUD.payStatus && CLOUD.payStatus.active;
+    const row = (name, on, note) => `<div class="flex items-start justify-between gap-3 text-xs"><span><strong class="block text-darkChoc">${name}</strong><span class="text-cocoaSoft">${note}</span></span><span class="shrink-0 font-extrabold ${on ? "text-sage" : "text-caramel"}">${on ? "Actif" : "Pas encore activé"}</span></div>`;
+    box.innerHTML = `<div class="p-3 rounded-2xl bg-vanilla border border-beech/30 space-y-3">
+        ${row("Mobile Money ou carte (FedaPay)", online, online ? "MTN MoMo, Moov Money et cartes, sur votre compte FedaPay." : "Ajoutez votre clé FedaPay ci-dessus pour l'activer.")}
+        ${row("Paiement à la livraison ou au retrait", true, "Toujours proposé à vos clients.")}
+        <p class="text-[11px] text-cocoaSoft">Bientôt : KKiaPay, Stripe et PayPal. Ils ne sont pas encore proposés à vos clients.</p>
+    </div>`;
+    const demoNote = [...box.parentElement.querySelectorAll("p")].find(p => /servent à la démonstration/.test(p.textContent));
+    if (demoNote) demoNote.classList.add("hidden");
+    try { renderBoPageHeader("payments"); } catch (e) {}
+}
+if (typeof renderPayments === "function") {
+    const _renderPayments_q = renderPayments;
+    renderPayments = function () { const r = _renderPayments_q.apply(this, arguments); ayoRenderRealGateways(); return r; };
 }
 
 /* ---------- Appel à l'action collant sur téléphone (accueil, visiteur non connecté) ---------- */
