@@ -52,8 +52,10 @@ submitLogin = async function (e) {
     }
     if (error && /fetch|network|load failed/i.test(error.message || "")) { setAuthError("login", "Connexion impossible au serveur AYO. Vérifiez internet ; si vous êtes dans l'aperçu Claude, ouvrez plutôt le site en ligne ou le fichier index.html."); return; }
     if (error && /confirm/i.test(error.message)) { setAuthError("login", "Confirmez d'abord votre adresse e-mail : ouvrez le lien reçu, puis reconnectez-vous."); return; }
-    // Compte créé avant la mise en ligne de la base : on essaie sur l'appareil
-    return _localSubmitLogin(e);
+    // Une vraie connexion pour tout le monde : quand la base répond, plus de repli sur des comptes
+    // gardés dans le navigateur (seul le compte de démonstration reste local).
+    if (error && /rate|too many|limit/i.test(error.message || "")) { setAuthError("login", "Trop d'essais de connexion. Patientez quelques minutes, ou utilisez « Mot de passe oublié ? »."); return; }
+    setAuthError("login", "E-mail ou mot de passe incorrect. Vous pouvez utiliser « Mot de passe oublié ? ».");
 };
 
 // ---- Code de connexion par e-mail (double authentification des comptes en ligne) ----
@@ -352,7 +354,13 @@ submitCheckoutPayment = function (e) {
         const online = String(o.payment || "").startsWith(PAY_ONLINE);
         payReceipt(o, online ? "start" : "cash");
         CLOUD.sb.rpc("place_order", { p_slug: CLOUD.shopSlug, p_order: payload }).then(({ error }) => {
-            if (error) { showToast("Commande enregistrée, mais l'envoi à la boutique a échoué. Réessayez ou contactez la boutique.", "info"); if (online) payReceipt(o, "error", "La commande n'a pas pu être envoyée : le paiement n'a pas été lancé."); return; }
+            if (error) {
+                // refus du serveur (prix modifié, champ invalide, trop d'envois) : on affiche sa raison
+                const why = error.code && /^[a-z_]+$/.test(error.code) && error.message ? error.message.charAt(0).toUpperCase() + error.message.slice(1) + "." : "";
+                showToast(why || "Commande enregistrée, mais l'envoi à la boutique a échoué. Réessayez ou contactez la boutique.", "info");
+                if (online) payReceipt(o, "error", why ? `La commande n'a pas été acceptée : ${why}` : "La commande n'a pas pu être envoyée : le paiement n'a pas été lancé.");
+                return;
+            }
             if (online) payStart(o);
         });
     }
