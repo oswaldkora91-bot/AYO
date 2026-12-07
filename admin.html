@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://oufykmvoiurrpbyeqdbz.supabase.co wss://oufykmvoiurrpbyeqdbz.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>/* anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */ if (window.top !== window.self) { try { if (window.top.location.origin !== location.origin) throw 0; } catch (e) { document.documentElement.style.display = "none"; window.top.location = location.href; } }</script>
 <meta name="theme-color" content="#231712">
 <title>AYO · Administration</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -202,6 +204,7 @@ dl.kv dd{margin:0;word-break:break-word}
       <button data-view="companies" aria-current="page">Entreprises</button>
       <button data-view="journal">Journal des actions</button>
       <button data-view="audience">Audience</button>
+      <button data-view="security">Sécurité</button>
       <button data-view="deleted">Comptes supprimés</button>
       <button data-view="admins">Administrateurs</button>
     </nav>
@@ -247,6 +250,14 @@ dl.kv dd{margin:0;word-break:break-word}
         <div class="tablewrap"><table><thead><tr><th>Boutique</th><th>Vues</th></tr></thead><tbody id="audShops"></tbody></table></div>
         <div class="tablewrap"><table><thead><tr><th>Provenance</th><th>Vues</th></tr></thead><tbody id="audSources"></tbody></table></div>
       </div>
+    </section>
+
+    <section id="v-security" class="hidden">
+      <div class="toolbar"><h2 style="font-size:22px;flex:1">Activités suspectes</h2>
+        <select id="secDays" aria-label="Période"><option value="1">Dernières 24 heures</option><option value="7" selected>7 derniers jours</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option></select></div>
+      <p class="count" style="margin:-.4rem 0 1rem">Tentatives refusées par le serveur : prix modifiés, champs piégés, envois en rafale, paiements incomplets. Les adresses IP ne sont jamais gardées en clair : une même empreinte = une même connexion.</p>
+      <div class="stats" id="secStats"></div>
+      <div class="tablewrap" style="margin-top:1rem"><table><thead><tr><th>Date</th><th>Type</th><th>Boutique</th><th>Connexion</th><th>Détail</th></tr></thead><tbody id="secRows"></tbody></table></div>
     </section>
 
     <section id="v-deleted" class="hidden">
@@ -511,10 +522,11 @@ dl.kv dd{margin:0;word-break:break-word}
   document.querySelectorAll("header.top nav button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("header.top nav button").forEach(x => x.removeAttribute("aria-current"));
     b.setAttribute("aria-current", "page");
-    ["companies", "journal", "audience", "deleted", "admins"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
+    ["companies", "journal", "audience", "security", "deleted", "admins"].forEach(v => $("#v-" + v).classList.toggle("hidden", v !== b.dataset.view));
     if (b.dataset.view === "journal") loadJournal();
     if (b.dataset.view === "deleted") loadDeleted();
     if (b.dataset.view === "audience") loadAudience();
+    if (b.dataset.view === "security") loadSecurity();
     if (b.dataset.view === "admins") { loadAdmins(); loadRequestsBadge(); }
     if (b.dataset.view === "companies") { loadOverview(); runSearch($("#q").value); }
   }));
@@ -762,6 +774,28 @@ dl.kv dd{margin:0;word-break:break-word}
     } catch (e) { $("#audStats").innerHTML = `<p class="empty">${esc(errText(e))}</p>`; }
   }
   $("#audDays").addEventListener("change", loadAudience);
+
+  // ---------- Sécurité : activités suspectes ----------
+  const SEC_NAMES = { prix_modifie: "Prix modifié", champ_suspect: "Champ piégé ou invalide", limite_commandes: "Commandes en rafale", limite_messages: "Messages en rafale",
+    limite_reservations: "Réservations en rafale", limite_avis: "Avis en rafale", limite_boutique: "Boutique saturée", limite_paiements: "Paiements en rafale",
+    paiement_incomplet: "Paiement incomplet", jeton_invalide: "Jeton de connexion invalide", boutique_inconnue: "Boutique inexistante", commande_invalide: "Commande invalide",
+    message_invalide: "Message invalide", reservation_invalide: "Réservation invalide", avis_invalide: "Avis invalide" };
+  async function loadSecurity() {
+    try {
+      const list = await rpc("admin_security_events", { p_days: +$("#secDays").value }) || [];
+      const by = {}; list.forEach(e => { by[e.kind] = (by[e.kind] || 0) + 1; });
+      const ips = new Set(list.map(e => e.ip_hash)).size;
+      const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+      $("#secStats").innerHTML = [["Événements", list.length], ["Connexions différentes", ips], ["Prix modifiés", by.prix_modifie || 0], ["Le plus fréquent", top ? (SEC_NAMES[top[0]] || top[0]) : "—"]]
+        .map(([k, v]) => `<div class="stat"><b>${esc(String(v))}</b><span>${esc(k)}</span></div>`).join("");
+      $("#secRows").innerHTML = list.length ? list.map(e => {
+        const d = e.detail || {};
+        const txt = [d.message, d.champ && `champ : ${d.champ}`, d.ref && `réf. ${d.ref}`, d.demande != null && `demandé ${d.demande} FCFA`, d.attendu != null && `attendu ${d.attendu} FCFA`].filter(Boolean).join(" · ");
+        return `<tr><td>${esc(fmtD(e.created_at))}</td><td>${esc(SEC_NAMES[e.kind] || e.kind)}</td><td>${esc(e.shop || "—")}</td><td><code>${esc(e.ip_hash || "")}</code></td><td>${esc(txt)}</td></tr>`;
+      }).join("") : `<tr><td colspan="5" class="empty">Aucune activité suspecte sur la période.</td></tr>`;
+    } catch (e) { $("#secStats").innerHTML = `<p class="empty">${esc(errText(e))}</p>`; }
+  }
+  $("#secDays").addEventListener("change", loadSecurity);
 
   // ---------- Comptes supprimés ----------
   let deleted = [];

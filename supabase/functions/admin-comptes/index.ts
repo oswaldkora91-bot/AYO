@@ -3,11 +3,19 @@
 // puis crée le compte (e-mail confirmé) avec un mot de passe provisoire et lui donne le rôle.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// Seuls les sites AYO peuvent appeler cette fonction depuis un navigateur
+const ALLOWED = ["https://oswaldkora91-bot.github.io", "http://localhost:8000", "http://127.0.0.1:8000"];
+const corsFor = (req: Request) => {
+  const o = req.headers.get("Origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ALLOWED.includes(o) ? o : ALLOWED[0],
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "X-Content-Type-Options": "nosniff",
+  };
 };
+let CORS: Record<string, string> = corsFor(new Request("http://x"));
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const fail = (message: string, status = 400) => json({ error: message }, status);
@@ -15,6 +23,7 @@ const fail = (message: string, status = 400) => json({ error: message }, status)
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 Deno.serve(async (req) => {
+  CORS = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return fail("méthode non autorisée", 405);
   try {

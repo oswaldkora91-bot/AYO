@@ -11,7 +11,7 @@ function campaignStats(c) {
 function hasPromo(c) { return Number(c.pct) > 0 && !!c.promo; }
 function campaignLink(c) {
     const promo = hasPromo(c) ? `&promo=${encodeURIComponent(c.promo)}` : "";
-    return `${siteUrl()}?creation=${c.pastryId}${promo}&utm_source=${c.network.toLowerCase()}&utm_campaign=${c.id}`;
+    return `${siteUrl()}?creation=${c.pastryId}${promo}&utm_source=${String(c.network || "site").toLowerCase()}&utm_campaign=${c.id}`;
 }
 function campaignShareText(c) {
     return `${c.caption || c.title}\n${campaignLink(c)}`;

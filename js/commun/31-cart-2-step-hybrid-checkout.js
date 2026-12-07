@@ -222,7 +222,7 @@ function submitCheckoutPayment(e) {
         const extra = i.plaqueText ? ` [Plaque: ${i.plaqueText}]` : "";
         return `${i.qty}x ${i.name} (${i.portionLabel})${extra}`;
     }).join(", ");
-    const ref = `CMD-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
+    const ref = `CMD-${new Date().getFullYear()}-${ayoRandRef()}`;
     const subtotalFcfa = appState.cart.reduce((s, i) => s + i.priceFcfa * i.qty, 0);
     const discountFcfa = appState.promoApplied ? Math.round(subtotalFcfa * (Number(appState.promoPct) || 0) / 100) : 0;
     const shippingFcfa = Math.max(0, totalFcfa - subtotalFcfa + discountFcfa);

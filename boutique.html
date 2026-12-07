@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://oufykmvoiurrpbyeqdbz.supabase.co wss://oufykmvoiurrpbyeqdbz.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>/* anti-clickjacking : la page refuse d'être affichée dans le cadre d'un autre site */ if (window.top !== window.self) { try { if (window.top.location.origin !== location.origin) throw 0; } catch (e) { document.documentElement.style.display = "none"; window.top.location = location.href; } }</script>
     <title>Boutique en ligne : commandez et payez en Mobile Money | AYO</title>
     <meta name="description" content="Consultez la carte, commandez en ligne et payez par Mobile Money, carte ou à la livraison. Confirmation de votre commande sur WhatsApp.">
     <meta name="robots" content="index, follow">
@@ -1010,6 +1012,7 @@
     <script src="js/commun/44-application-android-pwa.js"></script>
     <script src="js/commun/50-qualite-consentement-mesure.js"></script>
     <script src="js/commun/51-photos-en-ligne.js"></script>
+    <script src="js/commun/52-mot-de-passe-oublie.js"></script>
 <style id="ayo-logo-css">
 .ayo-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #bo-avatar.has-logo, #brand-initials-box.has-logo { background: #fff !important; padding: 3px; overflow: hidden; }

@@ -1,3 +1,8 @@
+// Référence aléatoire (8 caractères) : évite que deux réservations ou messages aient la même référence
+function ayoRandRef() {
+    const a = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.from(a, b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+}
 // AYO — AGENDA, REVIEWS & CONTACT TICKETS
 // Commun à la boutique (boutique.html) et à l'espace entreprise (index.html)
 // ==================== AGENDA, REVIEWS & CONTACT TICKETS ====================
@@ -42,7 +47,7 @@ function submitAgendaBooking(e) {
     const slot = document.getElementById("agenda-slot").value;
     const typeLabel = document.getElementById("agenda-event-type").selectedOptions[0].text.split("(")[0].trim();
     const totalFcfa = updateAgendaEstimate();
-    const id = `AGD-${Math.floor(200 + Math.random() * 799)}`;
+    const id = `AGD-${ayoRandRef()}`;
 
     appState.tickets.unshift({
         id,
@@ -129,7 +134,7 @@ function submitContactTicket(e) {
     const email = document.getElementById("contact-email").value.trim();
     const topic = document.getElementById("contact-topic").value;
     const msg = document.getElementById("contact-msg").value.trim();
-    const ticketId = `TCK-${Math.floor(500 + Math.random() * 499)}`;
+    const ticketId = `TCK-${ayoRandRef()}`;
 
     appState.tickets.unshift({
         id: ticketId,

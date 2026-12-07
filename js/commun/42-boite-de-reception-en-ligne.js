@@ -4,7 +4,9 @@
 // puis arrive dans le back-office de l'entreprise.
 const cloudPublic = () => cloudOn() && !!CLOUD.shopSlug && !appState.isAdminAuthenticated;
 function cloudFail(what, error) {
-    const msg = error && /trop de/.test(error.message || "") ? error.message : `${what} enregistré${/e$/.test(what) ? "e" : ""} ici, mais l'envoi à la boutique a échoué. Réessayez plus tard.`;
+    // message du serveur quand il refuse (champ invalide, trop d'envois), sinon message générique
+    const server = error && error.code && /^[a-z_]+$/.test(error.code) && error.message;
+    const msg = server || (error && /trop de/.test(error.message || "")) ? error.message : `${what} enregistré${/e$/.test(what) ? "e" : ""} ici, mais l'envoi à la boutique a échoué. Réessayez plus tard.`;
     showToast(msg.charAt(0).toUpperCase() + msg.slice(1), "info");
 }
 

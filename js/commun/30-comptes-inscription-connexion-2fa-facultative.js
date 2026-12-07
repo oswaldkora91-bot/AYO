@@ -180,6 +180,17 @@ async function sha256Hex(text) {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
+// Hachage lent (PBKDF2, 210 000 tours) pour les comptes gardés sur l'appareil quand la base est injoignable.
+// Les comptes en ligne sont hachés par Supabase (bcrypt) : le mot de passe ne reste jamais dans le navigateur.
+const LOCAL_KDF = "pbkdf2-sha256-210k";
+async function pbkdf2Hex(salt, pass) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 210000 }, key, 256);
+    return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("");
+}
+async function verifyLocalPass(acc, pass) {
+    return acc.kdf === LOCAL_KDF ? (await pbkdf2Hex(acc.salt, pass)) === acc.hash : (await sha256Hex(`${acc.salt}|${pass}`)) === acc.hash;
+}
 function randomSalt() {
     const a = new Uint8Array(12);
     crypto.getRandomValues(a);
@@ -198,7 +209,9 @@ async function submitLogin(e) {
     const pass = document.getElementById("auth-password").value;
     const acc = allAccounts().find(a => a.email === email && a.type === authAccountType);
     let ok = false;
-    if (acc) { try { ok = (await sha256Hex(`${acc.salt}|${pass}`)) === acc.hash; } catch (err) { ok = false; } }
+    if (acc) { try { ok = await verifyLocalPass(acc, pass); } catch (err) { ok = false; } }
+    // ancien hachage rapide : remplacé par PBKDF2 dès la connexion réussie
+    if (ok && acc.kdf !== LOCAL_KDF && !acc.demo) { try { acc.hash = await pbkdf2Hex(acc.salt, pass); acc.kdf = LOCAL_KDF; saveAppState(); } catch (err) {} }
     if (!ok) {
         authGuard.passFails += 1;
         if (authGuard.passFails >= PASS_MAX_TRIES) {
@@ -265,11 +278,11 @@ async function submitSignupStep2(e) {
     if (!bizName || !city) { setAuthError("su2", "Indiquez le nom et la ville de l'entreprise."); return; }
     const salt = randomSalt();
     let hash = "";
-    try { hash = await sha256Hex(`${salt}|${pendingSignup.pass}`); }
+    try { hash = await pbkdf2Hex(salt, pendingSignup.pass); }
     catch (err) { setAuthError("su2", "Votre navigateur ne permet pas le chiffrement. Essayez un autre navigateur."); return; }
     const acc = {
         type: "business", name: pendingSignup.name, email: pendingSignup.email, phone: pendingSignup.phone,
-        salt, hash, twoFA: pendingSignup.twoFA, createdAt: new Date().toISOString(),
+        salt, hash, kdf: LOCAL_KDF, twoFA: pendingSignup.twoFA, createdAt: new Date().toISOString(),
         business: { name: bizName, city, specialty, format }
     };
     appState.accounts = [acc, ...(appState.accounts || [])];

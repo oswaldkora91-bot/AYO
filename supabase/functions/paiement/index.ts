@@ -8,11 +8,19 @@
 //   { action: "test" }                                    -> { ok, env }   (commerçant connecté)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// Seuls les sites AYO peuvent appeler cette fonction depuis un navigateur
+const ALLOWED = ["https://oswaldkora91-bot.github.io", "http://localhost:8000", "http://127.0.0.1:8000"];
+const corsFor = (req: Request) => {
+  const o = req.headers.get("Origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ALLOWED.includes(o) ? o : ALLOWED[0],
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "X-Content-Type-Options": "nosniff",
+  };
 };
+let CORS: Record<string, string> = corsFor(new Request("http://x"));
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const fail = (message: string, status = 400) => json({ error: message }, status);
@@ -22,6 +30,25 @@ const db = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false } },
 );
+
+// ---------- Journal des activités suspectes et limite par adresse IP ----------
+async function ipHash(req: Request) {
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "inconnue").trim();
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ayo-sel-2026|" + ip));
+  return Array.from(new Uint8Array(d)).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function secLog(req: Request, kind: string, wsId: string | null, detail: Record<string, unknown> = {}) {
+  try { await db.from("security_events").insert({ kind, workspace_id: wsId, ip_hash: await ipHash(req), detail: { ...detail, source: "paiement" } }); } catch (_) { /* le journal ne bloque jamais */ }
+}
+async function ipRateOk(req: Request, kind: string, max: number, minutes = 10) {
+  const h = await ipHash(req);
+  const since = new Date(Date.now() - minutes * 60000).toISOString();
+  const { count } = await db.from("ip_hits").select("ip_hash", { count: "exact", head: true }).eq("ip_hash", h).eq("kind", kind).gt("at", since);
+  if ((count || 0) >= max) return false;
+  await db.from("ip_hits").insert({ ip_hash: h, kind });
+  return true;
+}
+const REF_OK = /^[A-Za-z0-9_-]{3,40}$/;
 
 const apiBase = (env: string) => env === "live" ? "https://api.fedapay.com/v1" : "https://sandbox-api.fedapay.com/v1";
 
@@ -104,6 +131,7 @@ async function shopAndKey(slug: string) {
 }
 
 Deno.serve(async (req) => {
+  CORS = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return fail("méthode non autorisée", 405);
   let p: any;
@@ -112,6 +140,8 @@ Deno.serve(async (req) => {
   try {
     // ---------- Démarrer un paiement ----------
     if (p.action === "start") {
+      if (!(await ipRateOk(req, "pay_start", 10))) { await secLog(req, "limite_paiements", null, { slug: String(p.slug || "").slice(0, 80) }); return fail("trop de paiements lancés depuis cette connexion, réessayez dans quelques minutes", 429); }
+      if (!REF_OK.test(String(p.ref || ""))) return fail("référence invalide");
       const s = await shopAndKey(p.slug);
       if (!s) return fail("boutique introuvable", 404);
       if (!s.acc) return fail("cette boutique n'accepte pas encore le paiement en ligne", 409);
@@ -127,13 +157,15 @@ Deno.serve(async (req) => {
       if (exp.exact ? Math.abs(asked - exp.total!) > 1 : asked + 1 < exp.min!) {
         console.warn("Montant refusé", s.ws.slug, ref, "demandé", asked, "attendu", exp.total);
         await db.from("orders").update({ pay_status: "refusé" }).eq("id", order.id);
+        await secLog(req, "prix_modifie", s.ws.id, { ref, demande: asked, attendu: exp.total });
         return fail("le montant de la commande ne correspond pas aux prix de la boutique : rechargez la page et recommencez", 409);
       }
       const amount = exp.exact ? exp.total! : asked;
       if (amount < 100) return fail("montant trop faible pour un paiement en ligne");
 
+      // retour seulement vers un site AYO : pas de redirection vers un site piégé après le paiement
       let back = String(p.return_url || "");
-      if (!/^https?:\/\//i.test(back)) back = "";
+      try { if (!ALLOWED.includes(new URL(back).origin)) back = ""; } catch { back = ""; }
       const client = String(order.payload?.client || "");
       const name = client.split("(")[0].trim() || "Client";
       const phone = (client.match(/\(([^)]+)\)/)?.[1] || "").replace(/\D/g, "");
@@ -173,6 +205,8 @@ Deno.serve(async (req) => {
 
     // ---------- Vérifier un paiement (au retour du client ou depuis le back-office) ----------
     if (p.action === "check") {
+      if (!(await ipRateOk(req, "pay_check", 60))) return fail("trop de vérifications, réessayez dans quelques minutes", 429);
+      if (!REF_OK.test(String(p.ref || ""))) return fail("référence invalide");
       const s = await shopAndKey(p.slug);
       if (!s) return fail("boutique introuvable", 404);
       const { data: order } = await db.from("orders").select("id, pay_status, pay_ref, pay_amount").eq("workspace_id", s.ws.id).eq("ref", String(p.ref || "")).maybeSingle();
@@ -184,7 +218,7 @@ Deno.serve(async (req) => {
       if (!tx.ok || !t.status) return json({ pay_status: order.pay_status });
       let st = STATUS[String(t.status)] || "en attente";
       // un paiement approuvé doit couvrir le montant de la commande
-      if (st === "payé" && Number(t.amount) + 0.5 < Number(order.pay_amount || 0)) st = "en attente";
+      if (st === "payé" && Number(t.amount) + 0.5 < Number(order.pay_amount || 0)) { st = "en attente"; await secLog(req, "paiement_incomplet", s.ws.id, { ref: String(p.ref), paye: t.amount, attendu: order.pay_amount }); }
       if (st !== order.pay_status) {
         await db.from("orders").update({ pay_status: st, ...(st === "payé" ? { paid_at: new Date().toISOString() } : {}) }).eq("id", order.id);
       }
@@ -195,7 +229,7 @@ Deno.serve(async (req) => {
     if (p.action === "test") {
       const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const { data: u } = await db.auth.getUser(token);
-      if (!u?.user) return fail("connectez-vous à votre espace", 401);
+      if (!u?.user) { await secLog(req, "jeton_invalide", null, { action: "test" }); return fail("connectez-vous à votre espace", 401); }
       const { data: ws } = await db.from("workspaces").select("id").eq("owner", u.user.id).maybeSingle();
       if (!ws) return fail("espace introuvable", 404);
       const { data: acc } = await db.from("payment_accounts").select("env, secret_key").eq("workspace_id", ws.id).maybeSingle();

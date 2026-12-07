@@ -236,7 +236,7 @@ Les visiteurs ne peuvent qu'ajouter des données, par les fonctions `place_order
 
 - `index.html` est la v2 : même application, nouvelle page d'accueil, barre du haut et écran de connexion redessinés, animations.
   Elle est produite par `v2/make_v2.py` à partir de l'index généré : `python3 v2/make_v2.py index.html index.html`.
-- `v1/` garde l'ancienne version complète (https://oswaldkora91-bot.github.io/AYO/v1/) pour comparer ou revenir en arrière.
+- L'ancienne version (`v1/`) a été retirée du site en ligne pour la sécurité : elle reste dans l'historique Git et la branche `v2-forme-humaine`.
 - `v2/` redirige maintenant vers l'adresse principale.
 
 ### Logo de l'entreprise et menu du Back-Office (v2)
@@ -257,3 +257,14 @@ Ce dépôt est désormais la **seule source** du site. Les anciens scripts de g�
 - Photos et logos : envoyés dans le stockage Supabase (`photos`, un dossier par commerçant). Les anciennes photos enregistrées dans le navigateur y sont déplacées automatiquement.
 - Plusieurs appareils : avant chaque envoi, les changements faits ailleurs sont récupérés et fusionnés.
 - Paiement : le montant est recalculé par la fonction `paiement` côté serveur ; un montant modifié dans le navigateur est refusé.
+
+## Sécurité (audit du 7 décembre 2026)
+
+- Aucune clé secrète dans le code ni dans l'historique Git. La clé `sb_publishable_…` de `js/config.js` est faite pour être publique ; la clé `service_role` n'est utilisée que dans les fonctions serveur (variable d'environnement Supabase).
+- Formulaires publics (commande, réservation, message, avis) contrôlés par le serveur : longueurs, formats, caractères `<` et `>` refusés dans les noms, limite par adresse IP et par boutique. Le prix d'une commande est recalculé par le serveur (`_expected_total`), paiement à la livraison compris.
+- Journal des activités suspectes : table `security_events`, onglet « Sécurité » de la page admin. Les IP ne sont gardées que sous forme d'empreinte.
+- Visiteurs anonymes : aucun accès direct aux tables, seulement aux fonctions publiques. Fonctions internes non appelables de l'extérieur.
+- Fonctions serveur : CORS limité à `https://oswaldkora91-bot.github.io`, limite par IP sur le paiement, retour après paiement seulement vers le site AYO.
+- Pages : politique de sécurité (CSP) stricte, `referrer` limité, refus d'être affichées dans le cadre d'un autre site.
+- Mot de passe oublié dans l'espace entreprise : lien à usage unique, valable 1 heure.
+- Script SQL : `supabase/securite.sql`.
