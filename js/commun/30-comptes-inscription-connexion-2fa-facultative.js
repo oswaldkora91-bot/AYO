@@ -27,9 +27,9 @@ let loginCandidate = null;
 let pendingSignup = null;
 let authMode = "login";
 
+// Les comptes de démonstration ne servent plus à se connecter : seuls les vrais comptes sont acceptés.
 function allAccounts() {
-    const own = Array.isArray(appState.accounts) ? appState.accounts : [];
-    return [...own, ...DEMO_ACCOUNTS];
+    return Array.isArray(appState.accounts) ? appState.accounts.filter(a => !a.demo) : [];
 }
 function currentAccount() {
     return allAccounts().find(a => a.email === appState.currentAccountEmail && a.type === "business") || null;
@@ -142,7 +142,7 @@ function selectAuthAccountType(type) {
     document.getElementById("auth-type-business").className = type === "business" ? active : idle;
     document.getElementById("auth-type-customer").className = type === "customer" ? active : idle;
     document.getElementById("auth-kicker").textContent = type === "customer" ? "Compte client" : "Espace Entreprise";
-    document.getElementById("auth-email").value = type === "customer" ? DEMO_ACCOUNTS[1].email : "";
+    document.getElementById("auth-email").value = "";
     showAuthMode(type === "customer" ? "login" : authMode);
 }
 
@@ -244,9 +244,18 @@ function startSignup() {
     setTimeout(() => document.getElementById("su-name").focus(), 300);
 }
 
+// Mode démonstration supprimé : on propose de créer un vrai compte à la place.
 function demoLogin() {
-    completeLogin(DEMO_ACCOUNTS[0]);
+    if (typeof openAuthScreen === "function") openAuthScreen("signup");
 }
+// Une session démo restée ouverte d'une ancienne visite est fermée au chargement.
+window.addEventListener("DOMContentLoaded", () => {
+    const email = appState.currentAccountEmail;
+    if (email && DEMO_ACCOUNTS.some(a => a.email === email)) {
+        appState.currentAccountEmail = null; appState.isAdminAuthenticated = false;
+        try { saveAppState(); } catch (e) {}
+    }
+}, { capture: true });
 
 // ---------- Inscription ----------
 function submitSignupStep1(e) {

@@ -36,14 +36,15 @@ function switchBoTab(tabKey) {
     currentBoTab = tabKey;
     if (typeof saveBizSession === "function") saveBizSession();
     ["gallery", "company", "account", "orders", "invoices", "catalog", "stocks", "payments", "notifs", "campaigns", "feedback", "costs", "tickets", "code"].forEach(k => {
-        document.getElementById(`bo-panel-${k}`).classList.add("hidden");
-        document.getElementById(`bo-btn-${k}`).classList.remove("is-active");
+        document.getElementById(`bo-panel-${k}`)?.classList.add("hidden");
+        document.getElementById(`bo-btn-${k}`)?.classList.remove("is-active");
     });
     const boPanel = document.getElementById(`bo-panel-${tabKey}`);
+    if (!boPanel) return;
     boPanel.classList.remove("hidden", "bo-panel-enter"); void boPanel.offsetWidth; boPanel.classList.add("bo-panel-enter");
     const activeItem = document.getElementById(`bo-btn-${tabKey}`);
-    activeItem.classList.add("is-active");
-    if (window.innerWidth < 1024 && activeItem.scrollIntoView) activeItem.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    if (activeItem) activeItem.classList.add("is-active");
+    if (activeItem && window.innerWidth < 1024 && activeItem.scrollIntoView) activeItem.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     renderBoPageHeader(tabKey);
     refreshIcons();
     if (tabKey === "code") selectCodeTab(activeCodeExplorerTab);

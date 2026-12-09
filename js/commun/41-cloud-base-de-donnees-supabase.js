@@ -35,7 +35,7 @@ const _localSubmitLogin = submitLogin;
 submitLogin = async function (e) {
     const email = document.getElementById("auth-email").value.trim().toLowerCase();
     const pass = document.getElementById("auth-password").value;
-    if (!cloudOn() || authAccountType !== "business" || isDemoEmail(email)) return _localSubmitLogin(e);
+    if (!cloudOn() || authAccountType !== "business") return _localSubmitLogin(e);
     e.preventDefault();
     setAuthError("login", "");
     const btn = e.target.querySelector('button[type="submit"]');

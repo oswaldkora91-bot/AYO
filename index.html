@@ -339,9 +339,8 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
       <p class="v2-lead">AYO met votre restaurant, votre pâtisserie ou votre boutique en ligne en quelques minutes. Vous ajoutez vos produits, vous partagez votre lien, et chaque commande arrive chez vous, déjà payée ou à régler à la livraison.</p>
       <div class="v2-actions">
         <button type="button" onclick="startSignup()" class="v2-btn v2-btn-main">Créer ma boutique gratuitement</button>
-        <button type="button" onclick="switchView('client')" class="v2-btn v2-btn-ghost">Voir une boutique d'exemple</button>
       </div>
-      <p class="v2-small">Inscription gratuite. Vous voulez juste regarder ? <button type="button" onclick="demoLogin()" class="v2-link">Ouvrez le compte de démonstration</button>.</p>
+      <p class="v2-small">Inscription gratuite, sans carte bancaire.</p>
       <figure class="v2-note" aria-label="Exemple de commandes du jour">
         <figcaption>Samedi, commandes du jour <span>(exemple)</span></figcaption>
         <ul>
@@ -1061,8 +1060,6 @@ html:not([data-app="shop"]) .ayo-install-float .ayo-install-x { color: #E8B124; 
                 <p id="auth-error-login" class="hidden text-[11px] font-bold text-red-600"></p>
                 <button type="submit" class="w-full bg-darkChoc hover:bg-caramel text-white font-extrabold py-3 rounded-xl text-xs shadow">Se connecter</button>
                 <div id="auth-demo-block" class="space-y-2">
-                    <div class="flex items-center gap-2 text-[10px] font-bold text-cocoaSoft"><span class="flex-1 h-px bg-beech/40"></span>ou<span class="flex-1 h-px bg-beech/40"></span></div>
-                    <button type="button" onclick="demoLogin()" class="w-full bg-white hover:bg-vanillaDark text-darkChoc border border-beech/40 font-bold py-2.5 rounded-xl text-xs">Essayer avec le compte démo (Délices Sucrés)</button>
                     <p class="text-center text-[11px] text-cocoaSoft">Pas encore de compte ? <button type="button" onclick="showAuthMode('signup')" class="font-extrabold text-caramel underline">Créer mon compte entreprise</button></p>
                 </div>
             </form>
