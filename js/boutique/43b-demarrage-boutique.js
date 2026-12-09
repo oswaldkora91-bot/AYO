@@ -1,15 +1,33 @@
 // AYO — DÉMARRAGE DE LA BOUTIQUE CLIENT (boutique.html)
 // ---------- Démarrage de la boutique client ----------
+// Plus de boutique de démonstration : sans boutique valide, on affiche « Boutique introuvable ».
+function shopCover(mode) {
+    let c = document.getElementById("shop-cover");
+    if (!c) {
+        c = document.createElement("div"); c.id = "shop-cover"; c.setAttribute("role", "status");
+        c.style.cssText = "position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:#F5F5F1;color:#1E2230;text-align:center;font-family:inherit";
+        document.body.appendChild(c);
+    }
+    if (mode === "hide") { c.remove(); return; }
+    c.innerHTML = mode === "loading"
+        ? `<p style="font-weight:700;font-size:.95rem">Chargement de la boutique…</p>`
+        : `<div style="max-width:26rem"><h1 style="font-size:1.6rem;font-weight:800;margin:0 0 .6rem">Boutique introuvable</h1>
+           <p style="margin:0 0 1.2rem;line-height:1.5;color:#4a4f5c">Le lien que vous avez suivi ne correspond à aucune boutique. Vérifiez l'adresse auprès du commerçant.</p>
+           <a href="index.html" style="display:inline-block;background:#1E2230;color:#fff;font-weight:800;padding:.75rem 1.2rem;border-radius:.8rem;text-decoration:none">Découvrir AYO</a></div>`;
+    document.title = mode === "loading" ? "Chargement… — AYO" : "Boutique introuvable — AYO";
+}
 function bootShop() {
     const slug = decodeURIComponent(location.hash.replace(/^#/, "").replace(/^boutique-/, "")) || new URLSearchParams(location.search).get("shop") || "";
     let wsId = findWorkspaceIdBySlug(slug);
-    const notFound = () => setTimeout(() => showToast("Boutique introuvable : voici la boutique de démonstration.", "info"), 400);
-    if (slug && cloudOn()) {
+    if (wsId === "demo") wsId = null;
+    if (wsId) { /* boutique du commerçant connecté sur cet appareil (aperçu) */ }
+    else if (slug && cloudOn()) {
+        shopCover("loading");
         cloudLoadShop(slug).then(ok => {
-            if (ok) { renderAll(); switchView(document.getElementById("view-customer") && !document.getElementById("view-customer").classList.contains("hidden") ? "customer" : "client"); }
-            else if (!wsId) notFound();
-        });
-    } else if (slug && !wsId) notFound();
+            if (ok) { shopCover("hide"); renderAll(); switchView(document.getElementById("view-customer") && !document.getElementById("view-customer").classList.contains("hidden") ? "customer" : "client"); }
+            else shopCover("notfound");
+        }).catch(() => shopCover("notfound"));
+    } else shopCover("notfound");
     switchWorkspace(wsId || "demo");
     appState.isAdminAuthenticated = false;
     saveAppState();
