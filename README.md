@@ -268,3 +268,9 @@ Ce dépôt est désormais la **seule source** du site. Les anciens scripts de g�
 - Pages : politique de sécurité (CSP) stricte, `referrer` limité, refus d'être affichées dans le cadre d'un autre site.
 - Mot de passe oublié dans l'espace entreprise : lien à usage unique, valable 1 heure.
 - Script SQL : `supabase/securite.sql`.
+
+## Adresses et anciennes versions
+
+- Adresse officielle : https://ayo-benin.vercel.app/ (publiée automatiquement à chaque envoi sur `main`). L'adresse GitHub Pages reste active en secours.
+- Lien d'une boutique : `https://ayo-benin.vercel.app/nom-boutique`.
+- Chaque ancienne version est gardée dans une branche : `ancienne-version-1-premiere-version`, `ancienne-version-2-forme-humaine`, `ancienne-version-3-qualite-du-site`, `ancienne-version-4-contact`, `ancienne-version-5-securite`, `ancienne-version-6-sans-demo`.
