@@ -117,7 +117,8 @@ self.addEventListener("fetch", e => {
     }).catch(async () => {
       const hit = await caches.match(req, { ignoreSearch: true });
       if (hit) return hit;
-      if (req.mode === "navigate") return (await caches.match(/boutique/.test(url.pathname) ? "boutique.html" : "index.html")) || Response.error();
+      const shortShop = /^\/(AYO\/)?[a-z0-9][a-z0-9-]{1,79}\/?$/.test(url.pathname) && !/\.(html?|js|css|png|svg|ico|json|webmanifest|xml|txt)$/.test(url.pathname);
+      if (req.mode === "navigate") return (await caches.match(/boutique/.test(url.pathname) || shortShop ? "boutique.html" : "index.html")) || Response.error();
       return Response.error();
     }));
     return;

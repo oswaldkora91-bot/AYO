@@ -16,15 +16,24 @@ function shopCover(mode) {
            <a href="index.html" style="display:inline-block;background:#1E2230;color:#fff;font-weight:800;padding:.75rem 1.2rem;border-radius:.8rem;text-decoration:none">Découvrir AYO</a></div>`;
     document.title = mode === "loading" ? "Chargement… — AYO" : "Boutique introuvable — AYO";
 }
+// Remplace boutique.html?shop=nom par /nom dans la barre d'adresse (sans recharger la page)
+function showShortUrl(slug) {
+    try {
+        if (!/^https?:$/.test(location.protocol) || !slug) return;
+        const p = new URLSearchParams(location.search); p.delete("shop");
+        const q = p.toString();
+        history.replaceState(history.state, "", location.pathname.replace(/[^/]*$/, "") + encodeURIComponent(slug) + (q ? "?" + q : "") + location.hash);
+    } catch (e) {}
+}
 function bootShop() {
     const slug = decodeURIComponent(location.hash.replace(/^#/, "").replace(/^boutique-/, "")) || new URLSearchParams(location.search).get("shop") || "";
     let wsId = findWorkspaceIdBySlug(slug);
     if (wsId === "demo") wsId = null;
-    if (wsId) { /* boutique du commerçant connecté sur cet appareil (aperçu) */ }
+    if (wsId) showShortUrl(slug); // boutique gardée sur cet appareil (aperçu du commerçant)
     else if (slug && cloudOn()) {
         shopCover("loading");
         cloudLoadShop(slug).then(ok => {
-            if (ok) { shopCover("hide"); renderAll(); switchView(document.getElementById("view-customer") && !document.getElementById("view-customer").classList.contains("hidden") ? "customer" : "client"); }
+            if (ok) { shopCover("hide"); showShortUrl(CLOUD.shopSlug || slug); renderAll(); switchView(document.getElementById("view-customer") && !document.getElementById("view-customer").classList.contains("hidden") ? "customer" : "client"); }
             else shopCover("notfound");
         }).catch(() => shopCover("notfound"));
     } else shopCover("notfound");
