@@ -26,7 +26,10 @@ function showShortUrl(slug) {
     } catch (e) {}
 }
 function bootShop() {
-    const slug = decodeURIComponent(location.hash.replace(/^#/, "").replace(/^boutique-/, "")) || new URLSearchParams(location.search).get("shop") || "";
+    // nom de la boutique : #nom, ?shop=nom, ou adresse courte /nom (réécrite vers boutique.html par l'hébergeur)
+    const last = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "").toLowerCase();
+    const fromPath = /^[a-z0-9][a-z0-9-]{1,79}$/.test(last) && !/^boutique(\.html)?$/.test(last) && last !== "ayo" ? last : "";
+    const slug = decodeURIComponent(location.hash.replace(/^#/, "").replace(/^boutique-/, "")) || new URLSearchParams(location.search).get("shop") || fromPath || "";
     let wsId = findWorkspaceIdBySlug(slug);
     if (wsId === "demo") wsId = null;
     if (wsId) showShortUrl(slug); // boutique gardée sur cet appareil (aperçu du commerçant)
