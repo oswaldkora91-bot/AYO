@@ -6,6 +6,17 @@
     <meta name="robots" content="noindex">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://oufykmvoiurrpbyeqdbz.supabase.co; object-src 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>
+    /* Lien court d'une boutique : /nom-boutique (ou /AYO/nom-boutique sur GitHub) ouvre la boutique */
+    (function () {
+        var base = location.pathname.indexOf('/AYO/') === 0 ? '/AYO/' : '/';
+        var rest = decodeURIComponent(location.pathname.slice(base.length)).replace(/\/+$/, '').toLowerCase();
+        if (/^[a-z0-9][a-z0-9-]{1,79}$/.test(rest)) {
+            var q = location.search ? '&' + location.search.slice(1) : '';
+            location.replace(base + 'boutique.html?shop=' + encodeURIComponent(rest) + q + location.hash);
+        }
+    })();
+    </script>
     <script>document.write('<base href="' + (location.pathname.indexOf('/AYO/') === 0 ? '/AYO/' : '/') + '">');</script>
     <title>Page introuvable | AYO</title>
     <meta name="description" content="Cette page n'existe pas ou a changé d'adresse.">

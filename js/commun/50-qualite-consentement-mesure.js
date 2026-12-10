@@ -3,12 +3,14 @@
 // validations, lien public de la boutique, appel à l'action collant sur téléphone.
 // Chargé par index.html et boutique.html, après les autres scripts.
 
-/* ---------- Lien public de la boutique (remplace l'adresse ayo.io, qui n'existe pas encore) ---------- */
+/* ---------- Lien public de la boutique : forme courte adresse-du-site/nom-boutique ---------- */
+// Sur un nom de domaine à soi (ex. ayo.io), le lien devient ayo.io/nom-boutique.
+// La page 404 reçoit ces adresses courtes et ouvre la boutique ; l'ancien lien boutique.html?shop= marche toujours.
 siteUrl = function () {
-    const slug = encodeURIComponent(siteSlug());
+    const slug = encodeURIComponent((typeof CLOUD !== "undefined" && CLOUD.slug) || siteSlug());
     if (/^https?:$/.test(location.protocol) && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) {
         const dir = location.pathname.replace(/[^/]*$/, "");
-        return `${location.origin}${dir}boutique.html?shop=${slug}`;
+        return `${location.origin}${dir}${slug}`;
     }
     return `boutique.html?shop=${slug}`;
 };

@@ -9,7 +9,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Seuls les sites AYO peuvent appeler cette fonction depuis un navigateur
-const ALLOWED = ["https://oswaldkora91-bot.github.io", "http://localhost:8000", "http://127.0.0.1:8000"];
+const ALLOWED = ["https://oswaldkora91-bot.github.io", "https://ayo-benin.vercel.app", "http://localhost:8000", "http://127.0.0.1:8000"];
 const corsFor = (req: Request) => {
   const o = req.headers.get("Origin") || "";
   return {

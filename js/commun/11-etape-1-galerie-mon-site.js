@@ -1,8 +1,11 @@
 // AYO — ÉTAPE 1 : GALERIE & MON SITE
 // ==================== ÉTAPE 1 : GALERIE & MON SITE ====================
+// Noms déjà pris par les pages du site : une boutique qui s'appelle ainsi reçoit « -boutique » en plus
+const RESERVED_SLUGS = ["index", "boutique", "admin", "confidentialite", "conditions", "404", "sw", "robots", "sitemap", "favicon", "icons", "css", "js", "supabase", "v2", "readme", "license", "manifest-boutique", "manifest-entreprise", "vercel", "api", "www", "app", "ayo", "aide", "contact", "connexion", "inscription"];
 function siteSlug() {
-    return String(appState.tenant.name || "mon-site").normalize("NFD").replace(/[̀-ͯ]/g, "")
-        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mon-site";
+    const s = String(appState.tenant.name || "mon-site").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "mon-site";
+    return RESERVED_SLUGS.includes(s) || s.length < 2 ? `${s}-boutique` : s;
 }
 function siteUrl() { return `https://ayo.io/${siteSlug()}`; }
 
