@@ -2,7 +2,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /admin
 Disallow: /v1/
 Disallow: /v2/
 
-Sitemap: https://oswaldkora91-bot.github.io/AYO/sitemap.xml
+Sitemap: https://ayo-benin.vercel.app/sitemap.xml
